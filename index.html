@@ -143,6 +143,16 @@
       align-items: center;
     }
 
+    .btn-sell {
+      background: transparent;
+      color: var(--income);
+      border: 1px solid #bbf7d0;
+      width: auto;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.78rem;
+    }
+    .btn-sell:hover { background: #dcfce7; }
+
     .btn-edit {
       background: transparent;
       color: var(--primary);
@@ -292,6 +302,75 @@
       margin-bottom: 1rem;
       font-size: clamp(0.98rem, 1.8vw, 1.1rem);
     }
+
+    /* Compact Product Memory inside Add Transaction Card */
+    .profit-preview {
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 0.8rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+    }
+
+    .mem-hint {
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .mem-link {
+      background: transparent;
+      color: var(--primary);
+      width: auto;
+      padding: 0;
+      font-size: 0.82rem;
+      text-decoration: underline;
+    }
+
+    .mem-list-wrap {
+      margin-top: 0.9rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .mem-list-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .mem-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .mem-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.65rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+    }
+
+    .mem-item-info { min-width: 0; }
+    .mem-item-name { font-weight: 600; word-break: break-word; }
+    .mem-item-meta { color: var(--muted); font-size: 0.76rem; margin-top: 0.15rem; }
 
     /* Charts Grid */
     .charts-grid {
@@ -547,33 +626,56 @@
           <h3 id="txFormTitle">Add Transaction</h3>
           <form id="txForm">
             <div class="form-group">
-              <label for="txDate">Date</label>
+              <label for="txDate" id="txDateLabel">Date</label>
               <input type="date" id="txDate" required />
             </div>
             <div class="form-group">
               <label for="txType">Type</label>
-              <select id="txType" required>
+              <select id="txType" required onchange="handleTxTypeChange()">
                 <option value="Income">Income</option>
                 <option value="Expense">Expense</option>
                 <option value="Investment">Investment</option>
+                <option value="BuyProduct">Buy Product (Save to Memory)</option>
+                <option value="SellProduct">Sell Product (Profit to Income)</option>
               </select>
             </div>
-            <div class="form-group">
-              <label for="txCategory">Category / Source</label>
+            <div class="form-group" id="txCategoryGroup">
+              <label for="txCategory" id="txCategoryLabel">Category / Source</label>
               <input type="text" id="txCategory" required placeholder="e.g., Salary, Rent, SIP" />
             </div>
+            <div class="form-group hidden" id="txSellProductGroup">
+              <label for="txSellProduct">Select Product from Memory</label>
+              <select id="txSellProduct"></select>
+            </div>
+            <div class="form-group hidden" id="txQtyGroup">
+              <label for="txQty" id="txQtyLabel">Quantity</label>
+              <input type="number" id="txQty" step="1" min="1" value="1" />
+            </div>
             <div class="form-group">
-              <label for="txAmount">Amount (₹)</label>
+              <label for="txAmount" id="txAmountLabel">Amount (₹)</label>
               <input type="number" id="txAmount" step="0.01" min="0" required placeholder="0.00" />
             </div>
             <div class="form-group">
-              <label for="txNotes">Notes (Optional)</label>
+              <label for="txNotes" id="txNotesLabel">Notes (Optional)</label>
               <input type="text" id="txNotes" placeholder="Short description" />
             </div>
+            <div id="profitPreview" class="profit-preview hidden"></div>
             <button type="submit" id="txBtn">Save to Google Sheets</button>
             <button type="button" id="cancelEditBtn" class="btn-secondary hidden" onclick="cancelEdit()">Cancel Edit</button>
             <div id="txStatus" style="font-size:0.85rem; margin-top:0.5rem; text-align:center;"></div>
           </form>
+
+          <!-- Quick indicator when in standard Income/Expense/Investment mode -->
+          <div id="memHint" class="mem-hint hidden">
+            <span id="memHintText">Products in memory: 0</span>
+            <button type="button" class="mem-link" onclick="openSellMode()">Sell / Manage</button>
+          </div>
+
+          <!-- Saved Products List inside Add Transaction card when Buy/Sell is active -->
+          <div id="memProductsBox" class="mem-list-wrap hidden">
+            <div class="mem-list-title" id="memListTitle">Products in Memory</div>
+            <div id="memList" class="mem-list"></div>
+          </div>
         </div>
 
         <div class="card">
@@ -613,12 +715,15 @@
     // =======================================================
     // GOOGLE APPS SCRIPT WEB APP URL
     // =======================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycby9bMAusspo87Gc1TcNv-rObaT3YibYItn6TiFJDhKW1jZOIuXoZY1CjYxBCsc4zWtWWw/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwwUMukD91QwwrlrSlVtQIEInSV-cB27FdEINOB9AAtYsh912fhPnSMcOkXNIigYE69GQ/exec';
 
     let allTransactions = [];
+    let allProducts = [];
+    let currentUsername = '';
     let barChartInstance = null;
     let pieChartInstance = null;
     let editingId = null;
+    let editingProductId = null;
     let syncQueue = Promise.resolve();
     let pendingSyncCount = 0;
 
@@ -650,6 +755,29 @@
 
     function generateTxId() {
       return 'tx_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function generateProdId() {
+      return 'pr_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function getProductStorageKey() {
+      return 'ft_products_' + (currentUsername || localStorage.getItem('ft_user') || 'default');
+    }
+
+    function saveProductsToMemory() {
+      try {
+        localStorage.setItem(getProductStorageKey(), JSON.stringify(allProducts));
+      } catch (e) {}
+    }
+
+    function loadProductsFromMemory() {
+      try {
+        const raw = localStorage.getItem(getProductStorageKey());
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
     }
 
     function switchAuthTab(tab) {
@@ -809,9 +937,12 @@
       if (token) {
         await apiCall({ action: 'logout', token }).catch(() => {});
       }
+      document.getElementById('txType').value = 'Income';
       cancelEdit();
       clearSession();
       allTransactions = [];
+      allProducts = [];
+      currentUsername = '';
       showLogin();
     }
 
@@ -828,10 +959,13 @@
     }
 
     function showDashboard(username) {
+      currentUsername = username || '';
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
       document.getElementById('welcomeText').textContent = 'Logged in as: ' + username;
+      handleTxTypeChange();
       loadTransactions();
+      loadProducts();
     }
 
     async function loadTransactions() {
@@ -855,15 +989,515 @@
       }
     }
 
-    // Add or Update Transaction (No Page Refresh - Instant UI + Background Database Save)
+    async function loadProducts() {
+      allProducts = loadProductsFromMemory();
+      renderProductMemoryUI();
+
+      try {
+        const token = localStorage.getItem('ft_token');
+        const res = await apiCall({ action: 'getProducts', token });
+        if (res.status === 'success' && Array.isArray(res.products)) {
+          allProducts = res.products;
+          saveProductsToMemory();
+          renderProductMemoryUI();
+        }
+      } catch (ex) {
+        // Keeps browser memory active if backend is unreachable
+      }
+    }
+
+    // =======================================================
+    // INTEGRATED ADD TRANSACTION / BUY & SELL PRODUCT FORM
+    // =======================================================
+    function openSellMode(productId) {
+      cancelEdit();
+      document.getElementById('txType').value = 'SellProduct';
+      handleTxTypeChange();
+      if (productId) {
+        document.getElementById('txSellProduct').value = String(productId);
+        onSellProductSelectChange();
+      }
+      document.getElementById('txAmount').focus();
+    }
+
+    function handleTxTypeChange() {
+      const type = document.getElementById('txType').value;
+      const isBuy = type === 'BuyProduct';
+      const isSell = type === 'SellProduct';
+
+      const catGroup = document.getElementById('txCategoryGroup');
+      const catInput = document.getElementById('txCategory');
+      const sellGroup = document.getElementById('txSellProductGroup');
+      const sellSelect = document.getElementById('txSellProduct');
+      const qtyGroup = document.getElementById('txQtyGroup');
+      const qtyInput = document.getElementById('txQty');
+      const dateLabel = document.getElementById('txDateLabel');
+      const catLabel = document.getElementById('txCategoryLabel');
+      const qtyLabel = document.getElementById('txQtyLabel');
+      const amtLabel = document.getElementById('txAmountLabel');
+      const notesLabel = document.getElementById('txNotesLabel');
+      const notesInput = document.getElementById('txNotes');
+      const txTitle = document.getElementById('txFormTitle');
+      const txBtn = document.getElementById('txBtn');
+      const profitPreview = document.getElementById('profitPreview');
+
+      // Toggle field visibility and required attributes safely
+      catGroup.classList.toggle('hidden', isSell);
+      catInput.required = !isSell;
+
+      sellGroup.classList.toggle('hidden', !isSell);
+      sellSelect.required = isSell;
+
+      qtyGroup.classList.toggle('hidden', !(isBuy || isSell));
+      qtyInput.required = (isBuy || isSell);
+
+      if (isBuy) {
+        dateLabel.textContent = 'Purchase Date';
+        catLabel.textContent = 'Product Name';
+        catInput.placeholder = 'e.g., Product Name';
+        qtyLabel.textContent = 'Quantity';
+        qtyInput.removeAttribute('max');
+        if (!qtyInput.value || Number(qtyInput.value) < 1) qtyInput.value = '1';
+        amtLabel.textContent = 'Buying Price per Unit (₹)';
+        notesLabel.textContent = 'Notes (Optional)';
+        notesInput.placeholder = 'Supplier or details';
+        txTitle.textContent = editingProductId ? 'Edit Product in Memory' : 'Add Transaction — Buy Product';
+        txBtn.textContent = editingProductId ? 'Update Product' : 'Save Product to Memory';
+        txBtn.disabled = false;
+        profitPreview.classList.add('hidden');
+      } else if (isSell) {
+        dateLabel.textContent = 'Sale Date';
+        qtyLabel.textContent = 'Quantity to Sell';
+        amtLabel.textContent = 'Selling Price per Unit (₹)';
+        notesLabel.textContent = 'Customer / Notes (Optional)';
+        notesInput.placeholder = 'Customer name or details';
+        txTitle.textContent = 'Add Transaction — Sell Product';
+        txBtn.textContent = 'Confirm Sale (Add Profit to Income)';
+        profitPreview.classList.remove('hidden');
+        populateSellProductSelect();
+        onSellProductSelectChange();
+      } else {
+        dateLabel.textContent = 'Date';
+        catLabel.textContent = 'Category / Source';
+        catInput.placeholder = 'e.g., Salary, Rent, SIP';
+        amtLabel.textContent = 'Amount (₹)';
+        notesLabel.textContent = 'Notes (Optional)';
+        notesInput.placeholder = 'Short description';
+        txTitle.textContent = editingId ? 'Edit Transaction' : 'Add Transaction';
+        txBtn.textContent = editingId ? 'Update Transaction' : 'Save to Google Sheets';
+        txBtn.disabled = false;
+        profitPreview.classList.add('hidden');
+      }
+
+      renderProductMemoryUI();
+    }
+
+    function populateSellProductSelect() {
+      const sellSelect = document.getElementById('txSellProduct');
+      const prev = sellSelect.value;
+
+      if (!allProducts.length) {
+        sellSelect.innerHTML = '<option value="">No products saved in memory</option>';
+        document.getElementById('txBtn').disabled = (document.getElementById('txType').value === 'SellProduct');
+        return;
+      }
+
+      sellSelect.innerHTML = allProducts.slice().reverse().map(p =>
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (Stock: ${escapeHtml(p.qty)} | Buy: ${formatINR(p.buyPrice)})</option>`
+      ).join('');
+
+      if (prev && allProducts.some(p => String(p.id) === String(prev))) {
+        sellSelect.value = prev;
+      }
+
+      if (document.getElementById('txType').value === 'SellProduct') {
+        document.getElementById('txBtn').disabled = false;
+      }
+    }
+
+    function onSellProductSelectChange() {
+      const sellSelect = document.getElementById('txSellProduct');
+      const qtyInput = document.getElementById('txQty');
+      const prod = allProducts.find(p => String(p.id) === String(sellSelect.value));
+
+      if (prod) {
+        qtyInput.max = String(prod.qty);
+        if (!qtyInput.value || Number(qtyInput.value) < 1 || Number(qtyInput.value) > prod.qty) {
+          qtyInput.value = '1';
+        }
+      } else {
+        qtyInput.removeAttribute('max');
+      }
+      updateProfitPreview();
+    }
+
+    function updateProfitPreview() {
+      if (document.getElementById('txType').value !== 'SellProduct') return;
+      const preview = document.getElementById('profitPreview');
+      const prodId = document.getElementById('txSellProduct').value;
+      const prod = allProducts.find(p => String(p.id) === String(prodId));
+
+      if (!prod) {
+        preview.style.color = '#64748b';
+        preview.textContent = 'No products in memory. Select "Buy Product" above to add one first.';
+        return;
+      }
+
+      const qty = parseInt(document.getElementById('txQty').value, 10) || 0;
+      const sellRaw = document.getElementById('txAmount').value;
+
+      if (qty < 1 || qty > prod.qty) {
+        preview.style.color = '#dc2626';
+        preview.textContent = 'Enter a quantity between 1 and ' + prod.qty + '.';
+        return;
+      }
+
+      if (sellRaw === '' || isNaN(Number(sellRaw))) {
+        preview.style.color = '#64748b';
+        preview.textContent = 'Buy Cost: ' + formatINR(prod.buyPrice * qty) + ' — Enter selling price to see profit.';
+        return;
+      }
+
+      const sellPrice = Number(sellRaw);
+      const profit = Number(((sellPrice - Number(prod.buyPrice)) * qty).toFixed(2));
+
+      if (profit > 0) {
+        preview.style.color = '#16a34a';
+        preview.textContent = 'Profit: ' + formatINR(profit) + ' (Will be added to Income automatically)';
+      } else if (profit === 0) {
+        preview.style.color = '#64748b';
+        preview.textContent = 'Profit: ₹0 (Break-even — stock will be updated)';
+      } else {
+        preview.style.color = '#dc2626';
+        preview.textContent = 'Loss: ' + formatINR(Math.abs(profit)) + ' (Will be recorded as Expense)';
+      }
+    }
+
+    document.getElementById('txSellProduct').addEventListener('change', onSellProductSelectChange);
+    document.getElementById('txQty').addEventListener('input', updateProfitPreview);
+    document.getElementById('txAmount').addEventListener('input', updateProfitPreview);
+
+    function renderProductMemoryUI() {
+      const type = document.getElementById('txType').value;
+      const isProductMode = (type === 'BuyProduct' || type === 'SellProduct');
+      const memHint = document.getElementById('memHint');
+      const memHintText = document.getElementById('memHintText');
+      const memBox = document.getElementById('memProductsBox');
+      const memListTitle = document.getElementById('memListTitle');
+      const memList = document.getElementById('memList');
+
+      memHint.classList.toggle('hidden', isProductMode || allProducts.length === 0);
+      memHintText.textContent = 'Products in memory: ' + allProducts.length;
+
+      memBox.classList.toggle('hidden', !isProductMode);
+      memListTitle.textContent = 'Products in Memory (' + allProducts.length + ')';
+
+      if (type === 'SellProduct') {
+        populateSellProductSelect();
+        updateProfitPreview();
+      }
+
+      if (!allProducts.length) {
+        memList.innerHTML = '<div style="font-size:0.8rem; color:var(--muted); text-align:center; padding:0.4rem;">No products saved yet.</div>';
+        return;
+      }
+
+      memList.innerHTML = allProducts.slice().reverse().map(p => `
+        <div class="mem-item">
+          <div class="mem-item-info">
+            <div class="mem-item-name">${escapeHtml(p.name)}</div>
+            <div class="mem-item-meta">Qty: ${escapeHtml(p.qty)} • Buy: ${formatINR(p.buyPrice)} • ${escapeHtml(p.date)}</div>
+          </div>
+          <div class="action-btns">
+            <button type="button" class="btn-sell" data-prod-action="sell" data-id="${escapeHtml(p.id)}">Sell</button>
+            <button type="button" class="btn-edit" data-prod-action="edit" data-id="${escapeHtml(p.id)}">Edit</button>
+            <button type="button" class="btn-del" data-prod-action="delete" data-id="${escapeHtml(p.id)}">Del</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('memList').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-prod-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-prod-action');
+      const id = btn.getAttribute('data-id');
+      if (action === 'sell') openSellMode(id);
+      else if (action === 'edit') startProductEdit(id);
+      else if (action === 'delete') deleteProduct(id);
+    });
+
+    function startProductEdit(id) {
+      const prod = allProducts.find(p => String(p.id) === String(id));
+      if (!prod) return;
+
+      editingId = null;
+      editingProductId = prod.id;
+
+      const typeSelect = document.getElementById('txType');
+      setStandardEditOptionsDisabled(false);
+      typeSelect.value = 'BuyProduct';
+      typeSelect.disabled = true;
+
+      handleTxTypeChange();
+
+      document.getElementById('txDate').value = prod.date;
+      document.getElementById('txCategory').value = prod.name;
+      document.getElementById('txQty').value = prod.qty;
+      document.getElementById('txAmount').value = prod.buyPrice;
+      document.getElementById('txNotes').value = prod.notes || '';
+
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      document.getElementById('txFormCard').classList.add('editing-card');
+      document.getElementById('txStatus').textContent = '';
+      document.getElementById('txAmount').focus();
+    }
+
+    function deleteProduct(id) {
+      if (!confirm('Remove this product from memory?')) return;
+      const idx = allProducts.findIndex(p => String(p.id) === String(id));
+      if (idx === -1) return;
+
+      if (editingProductId && String(editingProductId) === String(id)) {
+        cancelEdit();
+      }
+
+      allProducts.splice(idx, 1);
+      saveProductsToMemory();
+      renderProductMemoryUI();
+
+      const token = localStorage.getItem('ft_token');
+      const status = document.getElementById('txStatus');
+      status.style.color = '#64748b';
+      status.textContent = 'Removing product...';
+
+      enqueueBackgroundSync(async () => {
+        try {
+          await apiCall({ action: 'deleteProduct', token, id });
+        } catch (ex) {}
+        if (pendingSyncCount <= 1) {
+          status.style.color = '#16a34a';
+          status.textContent = 'Product removed from memory.';
+        }
+      });
+    }
+
+    function setStandardEditOptionsDisabled(disabled) {
+      const typeSelect = document.getElementById('txType');
+      Array.from(typeSelect.options).forEach(opt => {
+        if (opt.value === 'BuyProduct' || opt.value === 'SellProduct') {
+          opt.disabled = disabled;
+        }
+      });
+    }
+
+    // Unified Submit Handler (No Page Refresh - Instant UI + Background Database Save)
     document.getElementById('txForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const status = document.getElementById('txStatus');
       const token = localStorage.getItem('ft_token');
+      const type = document.getElementById('txType').value;
 
+      // 1. BUY PRODUCT (SAVE TO MEMORY)
+      if (type === 'BuyProduct') {
+        const prodData = {
+          date: document.getElementById('txDate').value,
+          name: document.getElementById('txCategory').value.trim(),
+          qty: parseInt(document.getElementById('txQty').value, 10),
+          buyPrice: Number(document.getElementById('txAmount').value),
+          notes: document.getElementById('txNotes').value.trim()
+        };
+
+        if (!prodData.date || !prodData.name || isNaN(prodData.qty) || prodData.qty < 1 || isNaN(prodData.buyPrice) || prodData.buyPrice < 0) {
+          status.style.color = '#dc2626';
+          status.textContent = 'Please enter valid product details.';
+          return;
+        }
+
+        if (editingProductId) {
+          const targetId = editingProductId;
+          const idx = allProducts.findIndex(p => String(p.id) === String(targetId));
+          if (idx === -1) {
+            cancelEdit();
+            return;
+          }
+
+          const updatedProd = { id: targetId, ...prodData };
+          allProducts[idx] = updatedProd;
+          saveProductsToMemory();
+          cancelEdit();
+          renderProductMemoryUI();
+
+          status.style.color = '#64748b';
+          status.textContent = 'Updating product in memory & database...';
+
+          enqueueBackgroundSync(async () => {
+            try {
+              const res = await apiCall({ action: 'updateProduct', token, ...updatedProd });
+              if (pendingSyncCount <= 1) {
+                status.style.color = '#16a34a';
+                status.textContent = res.status === 'success'
+                  ? 'Product updated in memory & database!'
+                  : 'Product updated in browser memory!';
+              }
+            } catch (ex) {
+              if (pendingSyncCount <= 1) {
+                status.style.color = '#16a34a';
+                status.textContent = 'Product updated in browser memory!';
+              }
+            }
+          });
+        } else {
+          const newProd = { id: generateProdId(), ...prodData };
+          allProducts.push(newProd);
+          saveProductsToMemory();
+          renderProductMemoryUI();
+
+          document.getElementById('txCategory').value = '';
+          document.getElementById('txQty').value = '1';
+          document.getElementById('txAmount').value = '';
+          document.getElementById('txNotes').value = '';
+
+          status.style.color = '#64748b';
+          status.textContent = 'Saving product to memory & database...';
+
+          enqueueBackgroundSync(async () => {
+            try {
+              const res = await apiCall({ action: 'addProduct', token, ...newProd });
+              if (pendingSyncCount <= 1) {
+                status.style.color = '#16a34a';
+                status.textContent = res.status === 'success'
+                  ? 'Product saved to memory & database!'
+                  : 'Product saved in browser memory!';
+              }
+            } catch (ex) {
+              if (pendingSyncCount <= 1) {
+                status.style.color = '#16a34a';
+                status.textContent = 'Product saved in browser memory!';
+              }
+            }
+          });
+        }
+        return;
+      }
+
+      // 2. SELL PRODUCT (ADD PROFIT TO INCOME AUTOMATICALLY)
+      if (type === 'SellProduct') {
+        const prodId = document.getElementById('txSellProduct').value;
+        const prodIdx = allProducts.findIndex(p => String(p.id) === String(prodId));
+        if (prodIdx === -1) {
+          status.style.color = '#dc2626';
+          status.textContent = 'Please select a product from memory.';
+          return;
+        }
+
+        const prod = allProducts[prodIdx];
+        const saleDate = document.getElementById('txDate').value;
+        const sellQty = parseInt(document.getElementById('txQty').value, 10);
+        const sellPrice = Number(document.getElementById('txAmount').value);
+        const customer = document.getElementById('txNotes').value.trim();
+
+        if (!saleDate || isNaN(sellQty) || sellQty < 1 || sellQty > prod.qty || isNaN(sellPrice) || sellPrice < 0) {
+          updateProfitPreview();
+          return;
+        }
+
+        const profit = Number(((sellPrice - Number(prod.buyPrice)) * sellQty).toFixed(2));
+        const remainingQty = Number(prod.qty) - sellQty;
+        const previousProdCopy = { ...prod };
+        const soldProdId = prod.id;
+        const soldProdName = prod.name;
+        const soldBuyPrice = Number(prod.buyPrice);
+
+        let updatedProdCopy = null;
+        if (remainingQty <= 0) {
+          allProducts.splice(prodIdx, 1);
+        } else {
+          allProducts[prodIdx] = { ...prod, qty: remainingQty };
+          updatedProdCopy = { ...allProducts[prodIdx] };
+        }
+        saveProductsToMemory();
+
+        let newTx = null;
+        if (profit !== 0) {
+          const isProfit = profit > 0;
+          newTx = {
+            id: generateTxId(),
+            date: saleDate,
+            type: isProfit ? 'Income' : 'Expense',
+            category: (isProfit ? 'Product Profit: ' : 'Product Loss: ') + soldProdName,
+            amount: Math.abs(profit),
+            notes: 'Sold ' + sellQty + 'x @ ' + formatINR(sellPrice) + ' (Buy ' + formatINR(soldBuyPrice) + ')' + (customer ? ' - ' + customer : '')
+          };
+          allTransactions.push(newTx);
+          populateYears();
+          renderDashboard();
+        }
+
+        document.getElementById('txQty').value = '1';
+        document.getElementById('txAmount').value = '';
+        document.getElementById('txNotes').value = '';
+        renderProductMemoryUI();
+
+        status.style.color = '#64748b';
+        status.textContent = 'Saving sale & updating income in database...';
+
+        enqueueBackgroundSync(async () => {
+          try {
+            if (newTx) {
+              const txRes = await apiCall({ action: 'addTransaction', token, ...newTx });
+              if (txRes.status !== 'success') {
+                allTransactions = allTransactions.filter(t => String(t.id) !== String(newTx.id));
+                // Restore product stock on transaction save failure
+                const existsIdx = allProducts.findIndex(p => String(p.id) === String(soldProdId));
+                if (existsIdx !== -1) allProducts[existsIdx] = previousProdCopy;
+                else allProducts.splice(prodIdx, 0, previousProdCopy);
+                saveProductsToMemory();
+                renderDashboard();
+                renderProductMemoryUI();
+                status.style.color = '#dc2626';
+                status.textContent = txRes.message || 'Error saving profit to database.';
+                return;
+              }
+            }
+
+            if (remainingQty <= 0) {
+              await apiCall({ action: 'deleteProduct', token, id: soldProdId }).catch(() => {});
+            } else if (updatedProdCopy) {
+              await apiCall({ action: 'updateProduct', token, ...updatedProdCopy }).catch(() => {});
+            }
+
+            if (pendingSyncCount <= 1) {
+              status.style.color = '#16a34a';
+              if (profit > 0) {
+                status.textContent = 'Sold ' + sellQty + ' x ' + soldProdName + '! Profit ' + formatINR(profit) + ' added to Income.';
+              } else if (profit < 0) {
+                status.textContent = 'Sold ' + sellQty + ' x ' + soldProdName + '. Loss ' + formatINR(Math.abs(profit)) + ' added to Expense.';
+              } else {
+                status.textContent = 'Sold ' + sellQty + ' x ' + soldProdName + ' at break-even. Stock updated.';
+              }
+            }
+          } catch (ex) {
+            if (newTx) {
+              allTransactions = allTransactions.filter(t => String(t.id) !== String(newTx.id));
+              const existsIdx = allProducts.findIndex(p => String(p.id) === String(soldProdId));
+              if (existsIdx !== -1) allProducts[existsIdx] = previousProdCopy;
+              else allProducts.splice(prodIdx, 0, previousProdCopy);
+              saveProductsToMemory();
+              renderDashboard();
+              renderProductMemoryUI();
+            }
+            status.style.color = '#dc2626';
+            status.textContent = ex.message || 'Network error while saving sale.';
+          }
+        });
+        return;
+      }
+
+      // 3. STANDARD INCOME / EXPENSE / INVESTMENT
       const entryData = {
         date: document.getElementById('txDate').value,
-        type: document.getElementById('txType').value,
+        type,
         category: document.getElementById('txCategory').value.trim(),
         amount: Number(document.getElementById('txAmount').value),
         notes: document.getElementById('txNotes').value.trim()
@@ -886,7 +1520,6 @@
         const previousCopy = { ...allTransactions[idx] };
         const updatedItem = { id: targetId, ...entryData };
 
-        // Update screen immediately without refreshing
         allTransactions[idx] = updatedItem;
         cancelEdit();
         populateYears();
@@ -908,7 +1541,6 @@
                 status.textContent = 'Changes saved to database!';
               }
             } else {
-              // Revert on server failure
               const revertIdx = allTransactions.findIndex(t => String(t.id) === String(targetId));
               if (revertIdx !== -1) allTransactions[revertIdx] = previousCopy;
               renderDashboard();
@@ -930,12 +1562,10 @@
       } else {
         const newItem = { id: generateTxId(), ...entryData };
 
-        // Update screen immediately without refreshing
         allTransactions.push(newItem);
         populateYears();
         renderDashboard();
 
-        // Clear fields right away for next entry
         document.getElementById('txCategory').value = '';
         document.getElementById('txAmount').value = '';
         document.getElementById('txNotes').value = '';
@@ -979,15 +1609,21 @@
       const tx = allTransactions.find(t => String(t.id) === String(id));
       if (!tx) return;
 
+      editingProductId = null;
       editingId = tx.id;
+
+      const typeSelect = document.getElementById('txType');
+      typeSelect.disabled = false;
+      typeSelect.value = tx.type;
+      setStandardEditOptionsDisabled(true);
+
+      handleTxTypeChange();
+
       document.getElementById('txDate').value = tx.date;
-      document.getElementById('txType').value = tx.type;
       document.getElementById('txCategory').value = tx.category;
       document.getElementById('txAmount').value = tx.amount;
       document.getElementById('txNotes').value = tx.notes || '';
 
-      document.getElementById('txFormTitle').textContent = 'Edit Transaction';
-      document.getElementById('txBtn').textContent = 'Update Transaction';
       document.getElementById('cancelEditBtn').classList.remove('hidden');
       document.getElementById('txFormCard').classList.add('editing-card');
       document.getElementById('txStatus').textContent = '';
@@ -998,14 +1634,19 @@
 
     function cancelEdit() {
       editingId = null;
-      document.getElementById('txFormTitle').textContent = 'Add Transaction';
-      document.getElementById('txBtn').textContent = 'Save to Google Sheets';
+      editingProductId = null;
+      const typeSelect = document.getElementById('txType');
+      typeSelect.disabled = false;
+      setStandardEditOptionsDisabled(false);
+
       document.getElementById('cancelEditBtn').classList.add('hidden');
       document.getElementById('txFormCard').classList.remove('editing-card');
       document.getElementById('txDate').value = getTodayDateStr();
       document.getElementById('txCategory').value = '';
+      document.getElementById('txQty').value = '1';
       document.getElementById('txAmount').value = '';
       document.getElementById('txNotes').value = '';
+      handleTxTypeChange();
     }
 
     function deleteTx(id) {
@@ -1021,7 +1662,6 @@
       const status = document.getElementById('txStatus');
       const token = localStorage.getItem('ft_token');
 
-      // Remove immediately without refreshing
       allTransactions.splice(idx, 1);
       renderDashboard();
       status.style.color = '#64748b';
