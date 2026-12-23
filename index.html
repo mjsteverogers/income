@@ -1140,8 +1140,9 @@
           <input type="date" id="examRefDate" onchange="renderExamDashboard()" />
         </div>
         <div class="filter-item">
-          <label for="examDefaultTarget">Default Target Marks (Optional)</label>
+          <label for="examDefaultTarget">Target Marks (Saved to Backend)</label>
           <input type="number" id="examDefaultTarget" step="0.5" min="1" placeholder="e.g., 150" oninput="onDefaultExamTargetChange()" />
+          <span id="examTargetSyncStatus" class="sub-meta"></span>
         </div>
       </div>
 
@@ -1153,9 +1154,9 @@
           <div class="kpi-sub" id="examKpiStatusSub">Add tests to check progress</div>
         </div>
         <div class="kpi-card" id="examKpiTargetCard">
-          <div class="kpi-title">Target Marks Status</div>
+          <div class="kpi-title">Marks Needed for Target</div>
           <div class="kpi-value" id="examKpiTargetVal">-</div>
-          <div class="kpi-sub" id="examKpiTargetSub">Set Default Target Marks above</div>
+          <div class="kpi-sub" id="examKpiTargetSub">Set Target Marks above</div>
         </div>
         <div class="kpi-card savings">
           <div class="kpi-title">Weekly Average</div>
@@ -1174,8 +1175,11 @@
         </div>
       </div>
 
-      <!-- Improvement & Target Summary Message -->
-      <div id="examImprovementBanner" class="alert-box info" style="margin-bottom: 1.25rem;"></div>
+      <!-- Improvement Summary & Actionable Suggestions -->
+      <div class="alert-stack">
+        <div id="examImprovementBanner" class="alert-box info"></div>
+        <div id="examSuggestionsBox" class="alert-box info"></div>
+      </div>
 
       <!-- Entry Form + Charts -->
       <div class="main-grid">
@@ -1250,13 +1254,11 @@
         </div>
       </div>
     </div>
-  </div>
-
-  <script>
+  </div><script>
     // =======================================================
     // GOOGLE APPS SCRIPT WEB APP URL
     // =======================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbxF3Vua6uopp75UVamsZ7L5stdZTEuVOwgUd4BJLrS4pYQyzFujvCqSoZc4ier7BtXiyQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbx88fU2-EZJgrUJkRSXZtM1Y6Jp6KSO7xCnLhO_HQY5Y1yVlJqIMQS9PbRD53bHFduddg/exec';
 
     const TASK_COLORS = [
       '#2563eb', '#16a34a', '#7c3aed', '#0891b2', '#ea580c',
@@ -1280,6 +1282,7 @@
     let editingProductId = null;
     let editingTaskId = null;
     let editingExamId = null;
+    let examTargetSaveTimer = null;
     let syncQueue = Promise.resolve();
     let pendingSyncCount = 0;
 
@@ -1411,11 +1414,45 @@
       try { return localStorage.getItem('ft_exam_target_' + getUserKeySuffix()) || ''; } catch (e) { return ''; }
     }
 
+    // Saves Target Marks both locally and to Google Sheets backend (debounced)
     function onDefaultExamTargetChange() {
-      const val = document.getElementById('examDefaultTarget').value.trim();
-      saveDefaultExamTarget(val);
+      const rawVal = document.getElementById('examDefaultTarget').value.trim();
+      const numVal = rawVal === '' ? 0 : Math.max(0, Number(rawVal) || 0);
+      const syncEl = document.getElementById('examTargetSyncStatus');
+
+      saveDefaultExamTarget(numVal > 0 ? String(numVal) : '');
       updateExamScorePreview();
       renderExamDashboard();
+
+      syncEl.style.color = '#64748b';
+      syncEl.textContent = 'Saving target to database...';
+
+      clearTimeout(examTargetSaveTimer);
+      examTargetSaveTimer = setTimeout(() => {
+        const token = localStorage.getItem('ft_token');
+        if (!token) return;
+        enqueueBackgroundSync(async () => {
+          try {
+            const res = await apiCall({
+              action: 'saveExamTarget',
+              token,
+              targetMarks: numVal
+            });
+            if (res.status === 'success') {
+              syncEl.style.color = '#16a34a';
+              syncEl.textContent = numVal > 0
+                ? 'Target ' + formatNum(numVal) + ' saved to database'
+                : 'Target cleared in database';
+            } else {
+              syncEl.style.color = '#dc2626';
+              syncEl.textContent = res.message || 'Saved locally only';
+            }
+          } catch (ex) {
+            syncEl.style.color = '#64748b';
+            syncEl.textContent = 'Saved in browser memory';
+          }
+        });
+      }, 600);
     }
 
     function switchAuthTab(tab) {
@@ -1625,6 +1662,7 @@
       if (token) {
         await apiCall({ action: 'logout', token }).catch(() => {});
       }
+      clearTimeout(examTargetSaveTimer);
       document.getElementById('txType').value = 'Income';
       cancelEdit();
       cancelTaskEdit();
@@ -1664,6 +1702,7 @@
       document.getElementById('examDate').value = todayStr;
       document.getElementById('examRefDate').value = todayStr;
       document.getElementById('examDefaultTarget').value = loadDefaultExamTarget();
+      document.getElementById('examTargetSyncStatus').textContent = '';
 
       activeTaskSubView = 'daily';
       switchTaskSubView('daily');
@@ -1745,7 +1784,6 @@
       renderDailyTasksForDate();
     }
 
-    // Calculate extra minutes done on the previous day for a given task so it deducts from today's target
     function getExtraFromPreviousDay(taskName, dateStr) {
       const prevDate = addDaysToDateStr(dateStr, -1);
       const key = String(taskName || '').trim().toLowerCase();
@@ -1763,7 +1801,6 @@
       return Math.max(0, prevSpent - prevTarget);
     }
 
-    // Supports incremental partial completion and exact remaining pending minutes
     function getTaskTargetMetrics(taskObj) {
       const baseTarget = Math.max(0, Math.round(Number(taskObj.targetMinutes) || 0));
       const extraFromPrev = baseTarget > 0 ? getExtraFromPreviousDay(taskObj.name, taskObj.date) : 0;
@@ -1776,7 +1813,6 @@
       return { baseTarget, extraFromPrev, adjustedTarget, spent, extraToday, pendingToday, isPartial };
     }
 
-    // Unfinished / partially completed tasks from earlier dates (< selectedDate) auto-carry forward
     function getEarlierPendingTasks(selectedDate) {
       return allTasks
         .filter(t => {
@@ -1812,7 +1848,6 @@
       `;
     }
 
-    // Commit a carry-forward (optionally logging new time right away on the destination date)
     function carryTaskForward(id, targetNextDate, initialLoggedMinutes) {
       const idx = allTasks.findIndex(t => String(t.id) === String(id));
       if (idx === -1) return;
@@ -1833,7 +1868,6 @@
       const statusEl = document.getElementById('taskFormStatus');
       const carryTargetMins = remainingMins > 0 ? remainingMins : m.baseTarget;
 
-      // Merge into an unfinished task with the same name on nextDate ONLY when moving without immediate direct row-logging
       const nextIdx = (addNow === 0)
         ? allTasks.findIndex(t =>
             String(t.date || '') === nextDate &&
@@ -1884,7 +1918,6 @@
         allTasks.push(nextTaskObj);
       }
 
-      // Preserve partial work done on original day without double-counting pending time
       let updatedOldTask = null;
       let deleteOldTaskId = null;
       if (m.spent > 0) {
@@ -2023,7 +2056,6 @@
         `;
       }).join('');
 
-      // Auto-carried rows from earlier dates (< selectedDate)
       const carriedRowsHtml = earlierPending.map(src => {
         const m = getTaskTargetMetrics(src);
         const remMins = m.pendingToday > 0 ? m.pendingToday : m.baseTarget;
@@ -2440,14 +2472,12 @@
 
       const breakdownList = Object.values(categoryMap).sort((a, b) => b.spentMinutes - a.spentMinutes);
 
-      // Update KPI Cards
       document.getElementById('taskKpiHours').textContent = formatMinutesToHM(totalSpentMinutes);
       document.getElementById('taskKpiCompleted').textContent = String(totalCompletedCount);
       document.getElementById('taskKpiPending').textContent = String(pendingItems.length);
       document.getElementById('taskKpiExtra').textContent = formatMinutesToHM(totalExtraMinutes);
       document.getElementById('taskChartNote').textContent = periodNote;
 
-      // Render Pending Tasks Alert Message
       const pendingAlertEl = document.getElementById('taskPendingAlert');
       if (pendingItems.length > 0) {
         const sortedPending = pendingItems.slice().sort((a, b) => b.date.localeCompare(a.date));
@@ -2470,7 +2500,6 @@
         `;
       }
 
-      // Render More Time Spent (Extra Time) Alert Message
       const extraAlertEl = document.getElementById('taskExtraAlert');
       const extraByWork = breakdownList.filter(b => b.extraMinutes > 0).sort((a, b) => b.extraMinutes - a.extraMinutes);
       const mostTimeWork = breakdownList.find(b => b.spentMinutes > 0);
@@ -2493,7 +2522,6 @@
         `;
       }
 
-      // Render Breakdown Table
       const breakdownBody = document.getElementById('taskBreakdownBody');
       breakdownBody.innerHTML = breakdownList.map(item => {
         const pct = totalSpentMinutes > 0 ? ((item.spentMinutes / totalSpentMinutes) * 100).toFixed(1) : '0.0';
@@ -2510,7 +2538,6 @@
         `;
       }).join('') || '<tr><td colspan="7" style="text-align:center;">No task records for this period yet</td></tr>';
 
-      // Build Stacked Bar Chart Datasets (includes partial logged hours)
       const barCatNamesMap = {};
       chartTasksWithTime.forEach(t => {
         const raw = String(t.name || 'Other').trim() || 'Other';
@@ -2608,7 +2635,7 @@
     }
 
     // =======================================================
-    // SSC & RAILWAY EXAM MARKS TRACKER & DEFAULT TARGET ANALYSIS
+    // SSC & RAILWAY EXAM MARKS TRACKER, BACKEND TARGET & SUGGESTIONS
     // =======================================================
     async function loadExams() {
       allExams = loadExamsFromMemory();
@@ -2620,6 +2647,19 @@
         if (res.status === 'success' && Array.isArray(res.exams)) {
           allExams = res.exams;
           saveExamsToMemory();
+
+          // Sync saved target marks from Google Sheets backend
+          if (typeof res.defaultExamTarget !== 'undefined') {
+            const backendTarget = Number(res.defaultExamTarget) || 0;
+            if (backendTarget > 0) {
+              document.getElementById('examDefaultTarget').value = String(backendTarget);
+              saveDefaultExamTarget(String(backendTarget));
+              const syncEl = document.getElementById('examTargetSyncStatus');
+              syncEl.style.color = '#16a34a';
+              syncEl.textContent = 'Synced from database';
+            }
+          }
+
           if (activeAppSection === 'exams') renderExamDashboard();
         }
       } catch (ex) {}
@@ -2631,7 +2671,6 @@
       return total > 0 ? (got / total) * 100 : 0;
     }
 
-    // Uses top Default Target Marks (Optional) first; falls back to any saved targetMarks on older entries
     function getEffectiveTargetMarks(ex) {
       const total = Number(ex.totalMarks) || 0;
       const defaultTarget = Number(document.getElementById('examDefaultTarget').value) || 0;
@@ -2677,7 +2716,7 @@
       if (target > 0 && target <= total) {
         const diff = Number((target - got).toFixed(2));
         if (diff > 0) {
-          targetMsg = ' | Need +' + formatNum(diff) + ' more marks for target ' + formatNum(target);
+          targetMsg = ' | Need +' + formatNum(diff) + ' more marks to reach target ' + formatNum(target);
           preview.style.color = '#2563eb';
         } else {
           targetMsg = ' | Target ' + formatNum(target) + ' Reached! (+' + formatNum(Math.abs(diff)) + ')';
@@ -2854,6 +2893,109 @@
       };
     }
 
+    // Dynamic, data-driven suggestions to improve marks
+    function renderExamSuggestions(filtered, filterType, weekStats) {
+      const box = document.getElementById('examSuggestionsBox');
+      const tips = [];
+
+      if (!filtered.length) {
+        box.className = 'alert-box info';
+        box.innerHTML = `
+          <div class="alert-title">Suggestions to Improve Your Marks</div>
+          <ul class="alert-list">
+            <li>Set your <strong>Target Marks</strong> above (saved automatically to your Google Sheet) so every test shows exact marks needed.</li>
+            <li>After each mock test, note your weak chapters in the <strong>Notes</strong> field to track repeating mistakes.</li>
+            <li>Spend as much time analyzing wrong and unattempted questions as taking the mock test itself.</li>
+          </ul>
+        `;
+        return;
+      }
+
+      const latest = filtered[filtered.length - 1];
+      const latestPct = getExamPct(latest);
+      const overallStats = computeExamAvgStats(filtered);
+      const latestTarget = getEffectiveTargetMarks(latest);
+
+      // 1. Exact Marks Needed Strategy
+      if (latestTarget > 0) {
+        const latestGap = Number((latestTarget - Number(latest.marksGot)).toFixed(2));
+        const avgGap = Number((latestTarget - overallStats.avgGot).toFixed(2));
+        if (latestGap > 0) {
+          const marksPerQ = (latest.examType === 'SSC' && Number(latest.totalMarks) >= 150) ? 2 : 1;
+          const approxQ = Math.ceil(latestGap / marksPerQ);
+          const weeklyStep = Math.max(2, Math.min(8, Math.ceil(latestGap / 4)));
+          tips.push(
+            '<strong>Close the ' + formatNum(latestGap) + '-mark gap:</strong> You need <strong>+' + formatNum(latestGap) + ' marks</strong> from your latest score (' + formatNum(latest.marksGot) + ' → ' + formatNum(latestTarget) + ', about <strong>' + approxQ + ' extra net-correct questions</strong>). Aim for a steady <strong>+' + weeklyStep + ' marks/week</strong> climb.' +
+            (avgGap > 0 ? ' (Overall avg needs +' + formatNum(avgGap) + ' marks.)' : '')
+          );
+        } else {
+          const nextGoal = Math.min(Number(latest.totalMarks), Math.round(latestTarget + 5));
+          tips.push(
+            '<strong>Target crossed!</strong> You beat your target of ' + formatNum(latestTarget) + ' by +' + formatNum(Math.abs(latestGap)) + ' marks. Consider raising your target toward <strong>' + formatNum(nextGoal) + '</strong> to build a safe normalization buffer.'
+          );
+        }
+      } else {
+        tips.push('<strong>Set a Target Marks goal above</strong> (saved to backend) to unlock exact marks-needed tracking and weekly milestones.');
+      }
+
+      // 2. Recent Trend & Consistency Check
+      if (filtered.length >= 2) {
+        const prev = filtered[filtered.length - 2];
+        const diff = latestPct - getExamPct(prev);
+        if (diff < -2) {
+          tips.push('<strong>Recover from the dip (' + diff.toFixed(1) + '%):</strong> Pause full mocks for 1 day, review every wrong question from <em>' + escapeHtml(latest.testName) + '</em>, and fix concept gaps before the next test.');
+        } else if (diff > 2) {
+          tips.push('<strong>Keep the momentum (+' + diff.toFixed(1) + '%):</strong> Your score jumped — repeat the exact revision routine and question-selection order you used in <em>' + escapeHtml(latest.testName) + '</em>.');
+        }
+      }
+
+      if (filtered.length >= 4) {
+        const recent4 = filtered.slice(-4).map(x => getExamPct(x));
+        const spread = Math.max(...recent4) - Math.min(...recent4);
+        if (spread >= 15) {
+          tips.push('<strong>Reduce score fluctuation (' + spread.toFixed(1) + '% swing):</strong> High variance usually comes from guesswork. Skip 50-50 doubts to stop negative marking from pulling down your score.');
+        }
+      }
+
+      // 3. Score Band Action Plan
+      if (latestPct < 50) {
+        tips.push('<strong>Strengthen core basics:</strong> Below 50%, revise high-weightage fundamentals chapter-by-chapter and solve previous-year questions (PYQs) before daily full mocks.');
+      } else if (latestPct < 70) {
+        tips.push('<strong>Maintain an Error Notebook:</strong> Between 50%–70%, eliminating silly calculation slips and revising 2 weak chapters per week gives the fastest +10 to +15 mark jump.');
+      } else if (latestPct < 85) {
+        tips.push('<strong>Focus on speed & skipping:</strong> Between 70%–85%, use a two-pass strategy (easy questions first, lengthy calculations second) and revise Static GK / Current Affairs daily.');
+      } else {
+        tips.push('<strong>Peak accuracy zone (' + latestPct.toFixed(1) + '%):</strong> Practice tougher PYQ shifts under strict timers to maintain 90%+ accuracy.');
+      }
+
+      // 4. Exam-Specific Tip (SSC / Railway)
+      const activeExam = filterType !== 'ALL' ? filterType : latest.examType;
+      if (activeExam === 'SSC') {
+        tips.push('<strong>SSC Strategy:</strong> Guard against 0.50 negative marking — maximize accuracy in Reasoning & English first, and keep Quant formulas/tables sharp to save time.');
+      } else if (activeExam === 'Railway') {
+        tips.push('<strong>Railway Strategy:</strong> 1/3rd negative marking rewards accuracy — revise NCERT General Science daily alongside timed Reasoning & Maths PYQ sets.');
+      }
+
+      // 5. Weekly Practice Rhythm & Recent Weak-Topic Notes
+      if (weekStats.count < 3) {
+        tips.push('<strong>Test Frequency:</strong> Only ' + weekStats.count + ' test(s) logged this week. Aim for 3–5 timed mocks or sectional tests per week for consistent growth.');
+      }
+
+      const recentNotes = filtered.slice(-3).map(x => String(x.notes || '').trim()).filter(Boolean);
+      if (recentNotes.length) {
+        tips.push('<strong>Your Recent Weak-Area Note to Revise:</strong> ' + escapeHtml(recentNotes[recentNotes.length - 1]));
+      }
+
+      const isTargetReached = latestTarget > 0 && Number(latest.marksGot) >= latestTarget;
+      box.className = isTargetReached ? 'alert-box extra' : 'alert-box info';
+      box.innerHTML = `
+        <div class="alert-title ${isTargetReached ? 'positive' : ''}">Suggestions to Improve Your Marks</div>
+        <ul class="alert-list">
+          ${tips.slice(0, 5).map(t => `<li>${t}</li>`).join('')}
+        </ul>
+      `;
+    }
+
     function renderExamDashboard() {
       const filterType = document.getElementById('examFilterType').value;
       const chartMode = document.getElementById('examChartMode').value;
@@ -2900,20 +3042,20 @@
         if (latestGap > 0) {
           targetCard.className = 'kpi-card expense';
           targetVal.className = 'kpi-value negative';
-          targetVal.textContent = 'Need +' + formatNum(latestGap);
-          targetBannerExtra = `<div style="margin-top:0.35rem;"><strong>Target Goal (${formatNum(latestItem.target)} / ${formatNum(latestItem.ex.totalMarks)}):</strong> You need <strong>+${formatNum(latestGap)} more marks</strong> from your latest score (${formatNum(latestItem.ex.marksGot)}) to reach your target. (Avg gap: ${avgGap > 0 ? '+' + formatNum(avgGap) + ' needed' : 'Ahead by ' + formatNum(Math.abs(avgGap))})</div>`;
+          targetVal.textContent = 'Need +' + formatNum(latestGap) + ' Marks';
+          targetBannerExtra = `<div style="margin-top:0.4rem;"><strong>Target Goal (${formatNum(latestItem.target)} / ${formatNum(latestItem.ex.totalMarks)}):</strong> You need <strong>+${formatNum(latestGap)} more marks</strong> from your latest score (${formatNum(latestItem.ex.marksGot)}) to reach your target. (Avg gap: ${avgGap > 0 ? '+' + formatNum(avgGap) + ' marks needed' : 'Ahead by ' + formatNum(Math.abs(avgGap))})</div>`;
         } else {
           targetCard.className = 'kpi-card income';
           targetVal.className = 'kpi-value positive';
           targetVal.textContent = 'Reached (+' + formatNum(Math.abs(latestGap)) + ')';
-          targetBannerExtra = `<div style="margin-top:0.35rem;"><strong class="positive">Target Achieved!</strong> Your latest score (${formatNum(latestItem.ex.marksGot)}) beat your target of ${formatNum(latestItem.target)} by +${formatNum(Math.abs(latestGap))} marks.</div>`;
+          targetBannerExtra = `<div style="margin-top:0.4rem;"><strong class="positive">Target Achieved!</strong> Your latest score (${formatNum(latestItem.ex.marksGot)}) beat your target of ${formatNum(latestItem.target)} by +${formatNum(Math.abs(latestGap))} marks.</div>`;
         }
         targetSub.textContent = 'Target: ' + formatNum(latestItem.target) + ' • Met in ' + reachedCount + '/' + testsWithTarget.length + ' tests';
       } else {
         targetCard.className = 'kpi-card';
         targetVal.className = 'kpi-value';
         targetVal.textContent = '-';
-        targetSub.textContent = 'Set Default Target Marks above';
+        targetSub.textContent = 'Set Target Marks above';
       }
 
       const statusCard = document.getElementById('examKpiStatusCard');
@@ -2942,7 +3084,7 @@
           statusVal.textContent = 'Declined (' + diff.toFixed(1) + '%)';
           bannerEl.className = 'alert-box pending';
           bannerEl.innerHTML = `<div class="alert-title negative">Marks Decreased</div>
-            <div>Latest test <strong>${escapeHtml(latest.testName)}</strong> (${formatNum(latest.marksGot)}/${formatNum(latest.totalMarks)} = <strong>${latestPct.toFixed(1)}%</strong>) dropped by <strong>${diff.toFixed(1)}%</strong> compared to previous test <strong>${escapeHtml(prev.testName)}</strong> (${formatNum(prev.marksGot)}/${formatNum(prev.totalMarks)} = ${prevPct.toFixed(1)}%). Review your weak areas!</div>
+            <div>Latest test <strong>${escapeHtml(latest.testName)}</strong> (${formatNum(latest.marksGot)}/${formatNum(latest.totalMarks)} = <strong>${latestPct.toFixed(1)}%</strong>) dropped by <strong>${diff.toFixed(1)}%</strong> compared to previous test <strong>${escapeHtml(prev.testName)}</strong> (${formatNum(prev.marksGot)}/${formatNum(prev.totalMarks)} = ${prevPct.toFixed(1)}%).</div>
             ${targetBannerExtra}`;
         } else {
           statusCard.className = 'kpi-card savings';
@@ -2972,8 +3114,11 @@
         statusSub.textContent = 'Add tests to check progress';
         bannerEl.className = 'alert-box info';
         bannerEl.innerHTML = `<div class="alert-title">SSC & Railway Marks Tracker Ready</div>
-          <div>Set your Default Target Marks above and enter your daily test Total Marks and Marks Got to track your gap to target along with Weekly, Monthly, and Yearly averages.</div>`;
+          <div>Set your Target Marks above and enter your daily test Total Marks and Marks Got to track how many marks are needed for your target along with Weekly, Monthly, and Yearly averages.</div>`;
       }
+
+      // Update Suggestions Panel
+      renderExamSuggestions(filtered, filterType, weekStats);
 
       function formatDeltaText(curr, prev, unitLabel) {
         if (curr.count === 0) return '0 tests in this ' + unitLabel;
