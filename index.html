@@ -12,6 +12,7 @@
       --expense: #dc2626;
       --invest: #7c3aed;
       --savings: #0891b2;
+      --warn: #d97706;
       --bg: #f1f5f9;
       --card: #ffffff;
       --text: #0f172a;
@@ -131,6 +132,15 @@
 
     .btn-danger { background: var(--expense); width: auto; }
     .btn-success { background: var(--income); width: auto; }
+    .btn-nav {
+      background: #e2e8f0;
+      color: var(--text);
+      width: auto;
+    }
+    .btn-nav.active {
+      background: var(--primary);
+      color: #fff;
+    }
     .btn-secondary {
       background: #e2e8f0;
       color: var(--text);
@@ -141,6 +151,7 @@
       display: flex;
       gap: 0.4rem;
       align-items: center;
+      flex-wrap: wrap;
     }
 
     .btn-sell {
@@ -152,6 +163,16 @@
       font-size: 0.78rem;
     }
     .btn-sell:hover { background: #dcfce7; }
+
+    .btn-carry {
+      background: transparent;
+      color: var(--warn);
+      border: 1px solid #fde68a;
+      width: auto;
+      padding: 0.25rem 0.5rem;
+      font-size: 0.78rem;
+    }
+    .btn-carry:hover { background: #fef3c7; }
 
     .btn-edit {
       background: transparent;
@@ -241,7 +262,7 @@
     /* KPI Cards */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
       gap: clamp(0.75rem, 1.5vw, 1rem);
       margin-bottom: 1.25rem;
     }
@@ -273,7 +294,15 @@
       word-break: break-word;
     }
 
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+      font-weight: 600;
+    }
+
     .negative { color: var(--expense); }
+    .positive { color: var(--income); }
 
     /* Main Content Grid (min-width: 0 prevents Chart.js overflow) */
     .main-grid {
@@ -301,6 +330,38 @@
       margin-top: 0;
       margin-bottom: 1rem;
       font-size: clamp(0.98rem, 1.8vw, 1.1rem);
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-header-row h3 {
+      margin: 0;
+    }
+
+    .inline-date-filter {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .inline-date-filter label {
+      margin: 0;
+      font-size: 0.82rem;
+      white-space: nowrap;
+    }
+
+    .inline-date-filter input[type="date"] {
+      width: auto;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.9rem;
     }
 
     /* Compact Product Memory inside Add Transaction Card */
@@ -371,6 +432,133 @@
     .mem-item-info { min-width: 0; }
     .mem-item-name { font-weight: 600; word-break: break-word; }
     .mem-item-meta { color: var(--muted); font-size: 0.76rem; margin-top: 0.15rem; }
+
+    /* Daily Tasks Sub-Tabs, Carry Banner & Alerts */
+    .sub-tabs {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      background: var(--card);
+      padding: 0.35rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      margin-bottom: 1.25rem;
+    }
+
+    .sub-tab {
+      background: transparent;
+      color: var(--muted);
+      padding: 0.55rem 1rem;
+      font-size: 0.9rem;
+      border-radius: 7px;
+      width: auto;
+    }
+
+    .sub-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .time-inputs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+
+    .inline-time-box {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: nowrap;
+    }
+
+    .inline-time-box input {
+      width: 60px;
+      padding: 0.35rem 0.4rem;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .inline-time-box span {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .carry-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--warn);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      margin-bottom: 1rem;
+      font-size: 0.84rem;
+    }
+
+    .alert-stack {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .alert-box {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 0.95rem 1.1rem;
+      border-left: 5px solid var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      font-size: 0.88rem;
+    }
+
+    .alert-box.pending {
+      border-left-color: var(--expense);
+      background: #fef2f2;
+    }
+
+    .alert-box.extra {
+      border-left-color: var(--income);
+      background: #f0fdf4;
+    }
+
+    .alert-box.info {
+      border-left-color: var(--savings);
+      background: #f0f9ff;
+    }
+
+    .alert-title {
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      font-size: 0.92rem;
+    }
+
+    .alert-list {
+      margin: 0.35rem 0 0 1.1rem;
+      padding: 0;
+    }
+
+    .alert-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    .sub-meta {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    .badge-Completed { background: var(--income); }
+    .badge-Partial { background: var(--warn); }
+    .badge-Pending { background: #64748b; }
+    .badge-SSC { background: var(--primary); }
+    .badge-Railway { background: var(--invest); }
+    .badge-Other { background: var(--savings); }
 
     /* Charts Grid */
     .charts-grid {
@@ -488,7 +676,12 @@
       }
 
       .header-actions button {
-        flex: 1 1 0;
+        flex: 1 1 auto;
+      }
+
+      .sub-tabs {
+        display: grid;
+        width: 100%;
       }
     }
 
@@ -558,15 +751,18 @@
   <!-- DASHBOARD VIEW -->
   <div id="appView" class="hidden">
     <header>
-      <h1>Personal Finance Dashboard</h1>
+      <h1 id="headerTitle">Personal Finance Dashboard</h1>
       <div class="header-actions">
         <span id="welcomeText" class="welcome-text"></span>
-        <button class="btn-success" type="button" onclick="downloadCSV()">Download CSV</button>
+        <button id="navFinanceBtn" class="btn-nav active" type="button" onclick="switchAppSection('finance')">Finance Tracker</button>
+        <button id="navTasksBtn" class="btn-nav" type="button" onclick="switchAppSection('tasks')">Daily Tasks</button>
+        <button id="navExamsBtn" class="btn-nav" type="button" onclick="switchAppSection('exams')">Exam Marks</button>
         <button class="btn-danger" type="button" onclick="logout()">Logout</button>
       </div>
     </header>
 
-    <div class="container">
+    <!-- FINANCE TRACKER SECTION -->
+    <div id="financeSection" class="container">
       <!-- Filter Bar -->
       <div class="filters">
         <div class="filter-item">
@@ -688,9 +884,15 @@
         </div>
       </div>
 
-      <!-- Transactions Table -->
+      <!-- Transactions Table (Filtered strictly by selected date) -->
       <div class="card">
-        <h3>Transaction History</h3>
+        <div class="card-header-row">
+          <h3>Transaction History</h3>
+          <div class="inline-date-filter">
+            <label for="historyDateFilter">Select Date:</label>
+            <input type="date" id="historyDateFilter" onchange="renderTransactionHistory()" />
+          </div>
+        </div>
         <div id="loadError" class="error-msg" style="text-align:left; margin-bottom:0.5rem;"></div>
         <div class="table-wrap">
           <table>
@@ -709,21 +911,375 @@
         </div>
       </div>
     </div>
+
+    <!-- DAILY TASKS SECTION (Separate from Finance Tracker) -->
+    <div id="tasksSection" class="container hidden">
+      <div class="sub-tabs">
+        <button type="button" id="subTabDaily" class="sub-tab active" onclick="switchTaskSubView('daily')">Daily Tasks</button>
+        <button type="button" id="subTabAnalysis" class="sub-tab" onclick="switchTaskSubView('analysis')">Time Analysis</button>
+      </div>
+
+      <!-- DAILY TASKS CHECKLIST VIEW -->
+      <div id="taskDailyView">
+        <div class="main-grid">
+          <!-- Add / Edit Task Form -->
+          <div class="card" id="taskFormCard">
+            <h3 id="taskFormTitle">Add Daily Task</h3>
+            <form id="taskForm">
+              <div class="form-group">
+                <label for="taskDate">Date</label>
+                <input type="date" id="taskDate" required />
+              </div>
+              <div class="form-group">
+                <label for="taskName">Task / Activity</label>
+                <input type="text" id="taskName" list="taskSuggestions" required placeholder="e.g., Studying, Gym, Work" />
+                <datalist id="taskSuggestions">
+                  <option value="Studying"></option>
+                  <option value="Gym"></option>
+                  <option value="Work"></option>
+                </datalist>
+              </div>
+              <div class="form-group">
+                <label>Daily Target Time (Extra deducts next day)</label>
+                <div class="time-inputs-grid">
+                  <div>
+                    <label for="taskTargetHours" style="font-size:0.75rem; margin-bottom:0.2rem;">Target Hrs</label>
+                    <input type="number" id="taskTargetHours" min="0" max="24" step="1" value="1" />
+                  </div>
+                  <div>
+                    <label for="taskTargetMinutes" style="font-size:0.75rem; margin-bottom:0.2rem;">Target Mins</label>
+                    <input type="number" id="taskTargetMinutes" min="0" max="59" step="1" value="0" />
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="taskStatusSelect">Status</label>
+                <select id="taskStatusSelect" required>
+                  <option value="Pending">Pending</option>
+                  <option value="Completed">Completed</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Time Spent</label>
+                <div class="time-inputs-grid">
+                  <div>
+                    <label for="taskHours" style="font-size:0.75rem; margin-bottom:0.2rem;">Spent Hrs</label>
+                    <input type="number" id="taskHours" min="0" max="24" step="1" value="0" />
+                  </div>
+                  <div>
+                    <label for="taskMinutes" style="font-size:0.75rem; margin-bottom:0.2rem;">Spent Mins</label>
+                    <input type="number" id="taskMinutes" min="0" max="59" step="1" value="0" />
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="taskNotes">Notes (Optional)</label>
+                <input type="text" id="taskNotes" placeholder="Topic, workout, or task details" />
+              </div>
+              <button type="submit" id="taskBtn">Save Task</button>
+              <button type="button" id="cancelTaskEditBtn" class="btn-secondary hidden" onclick="cancelTaskEdit()">Cancel Edit</button>
+              <div id="taskFormStatus" style="font-size:0.85rem; margin-top:0.5rem; text-align:center;"></div>
+            </form>
+          </div>
+
+          <!-- Tasks for Selected Date (User-added + Auto-carried pending tasks) -->
+          <div class="card">
+            <div class="card-header-row">
+              <h3 id="taskListHeading">Tasks for Today</h3>
+              <div class="inline-date-filter">
+                <label for="taskViewDate">Select Date:</label>
+                <input type="date" id="taskViewDate" onchange="onTaskViewDateChange()" />
+              </div>
+            </div>
+
+            <!-- Auto Carry-Forward Notice Banner -->
+            <div id="prevDayPendingBanner" class="carry-banner hidden"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Task / Work</th>
+                    <th>Target Today</th>
+                    <th>Status</th>
+                    <th>Progress / Add Time</th>
+                    <th>Notes</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="taskTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TASK TIME ANALYSIS PAGE (Weekly / Monthly / Annual Comparison) -->
+      <div id="taskAnalysisView" class="hidden">
+        <!-- Analysis Filter Bar -->
+        <div class="filters">
+          <div class="filter-item">
+            <label for="taskAnalysisMode">Comparison Period</label>
+            <select id="taskAnalysisMode" onchange="renderTaskAnalysis()">
+              <option value="weekly">Weekly Comparison</option>
+              <option value="monthly">Monthly Comparison</option>
+              <option value="yearly">Annual Comparison</option>
+            </select>
+          </div>
+          <div class="filter-item" id="taskWeekFilterWrap">
+            <label for="taskWeekDate">Select Week (Any Day)</label>
+            <input type="date" id="taskWeekDate" onchange="renderTaskAnalysis()" />
+          </div>
+          <div class="filter-item hidden" id="taskYearFilterWrap">
+            <label for="taskYearFilter">Year</label>
+            <select id="taskYearFilter" onchange="renderTaskAnalysis()"></select>
+          </div>
+          <div class="filter-item hidden" id="taskMonthFilterWrap">
+            <label for="taskMonthFilter">Month</label>
+            <select id="taskMonthFilter" onchange="renderTaskAnalysis()">
+              <option value="ALL">All Months</option>
+              <option value="01">January</option>
+              <option value="02">February</option>
+              <option value="03">March</option>
+              <option value="04">April</option>
+              <option value="05">May</option>
+              <option value="06">June</option>
+              <option value="07">July</option>
+              <option value="08">August</option>
+              <option value="09">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Task Analysis KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card income">
+            <div class="kpi-title">Total Time Logged</div>
+            <div class="kpi-value" id="taskKpiHours">0h 0m</div>
+          </div>
+          <div class="kpi-card savings">
+            <div class="kpi-title">Completed Tasks</div>
+            <div class="kpi-value" id="taskKpiCompleted">0</div>
+          </div>
+          <div class="kpi-card expense">
+            <div class="kpi-title">Pending / Partial Tasks</div>
+            <div class="kpi-value" id="taskKpiPending">0</div>
+          </div>
+          <div class="kpi-card invest">
+            <div class="kpi-title">Extra Time Spent</div>
+            <div class="kpi-value" id="taskKpiExtra">0h 0m</div>
+          </div>
+        </div>
+
+        <!-- Pending Tasks & More Time Spent Alerts -->
+        <div class="alert-stack">
+          <div id="taskPendingAlert" class="alert-box pending"></div>
+          <div id="taskExtraAlert" class="alert-box extra"></div>
+        </div>
+
+        <!-- Task Analysis Charts -->
+        <div class="card" style="margin-bottom: 1.25rem;">
+          <h3 id="taskChartsHeading">Time Comparison & Activity Breakdown</h3>
+          <div class="charts-grid">
+            <div class="chart-box"><canvas id="taskBarChart"></canvas></div>
+            <div class="chart-box"><canvas id="taskPieChart"></canvas></div>
+          </div>
+          <div id="taskChartNote" class="chart-note"></div>
+        </div>
+
+        <!-- Particular Work / Activity Hours Summary Table -->
+        <div class="card">
+          <h3>Hours Given by Particular Work / Task</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Task / Work</th>
+                  <th>Completed</th>
+                  <th>Target Time</th>
+                  <th>Time Spent</th>
+                  <th>Pending Time</th>
+                  <th>More Time Spent</th>
+                  <th>Share (%)</th>
+                </tr>
+              </thead>
+              <tbody id="taskBreakdownBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXAM MARKS SECTION (SSC & Railway Mock Tests Tracker) -->
+    <div id="examsSection" class="container hidden">
+      <!-- Filter Bar -->
+      <div class="filters">
+        <div class="filter-item">
+          <label for="examFilterType">Exam Filter</label>
+          <select id="examFilterType" onchange="renderExamDashboard()">
+            <option value="ALL">All Exams (SSC & Railway)</option>
+            <option value="SSC">SSC Only</option>
+            <option value="Railway">Railway Only</option>
+            <option value="Other">Other Exams</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label for="examChartMode">Trend Chart View</label>
+          <select id="examChartMode" onchange="renderExamDashboard()">
+            <option value="daily">Daily Test Progress</option>
+            <option value="weekly">Weekly Average Comparison</option>
+            <option value="monthly">Monthly Average Comparison</option>
+            <option value="yearly">Yearly Average Comparison</option>
+          </select>
+        </div>
+        <div class="filter-item">
+          <label for="examRefDate">Reference Date (for Week / Month / Year Avg)</label>
+          <input type="date" id="examRefDate" onchange="renderExamDashboard()" />
+        </div>
+        <div class="filter-item">
+          <label for="examDefaultTarget">Default Target Marks (Optional)</label>
+          <input type="number" id="examDefaultTarget" step="0.5" min="1" placeholder="e.g., 150" oninput="onDefaultExamTargetChange()" />
+        </div>
+      </div>
+
+      <!-- Exam KPI Cards (Improvement + Target Gap + Weekly / Monthly / Yearly Averages) -->
+      <div class="kpi-grid">
+        <div class="kpi-card" id="examKpiStatusCard">
+          <div class="kpi-title">Mark Improvement Status</div>
+          <div class="kpi-value" id="examKpiStatus">-</div>
+          <div class="kpi-sub" id="examKpiStatusSub">Add tests to check progress</div>
+        </div>
+        <div class="kpi-card" id="examKpiTargetCard">
+          <div class="kpi-title">Target Marks Status</div>
+          <div class="kpi-value" id="examKpiTargetVal">-</div>
+          <div class="kpi-sub" id="examKpiTargetSub">Set Default Target Marks above</div>
+        </div>
+        <div class="kpi-card savings">
+          <div class="kpi-title">Weekly Average</div>
+          <div class="kpi-value" id="examKpiWeekly">0%</div>
+          <div class="kpi-sub" id="examKpiWeeklySub">0 tests this week</div>
+        </div>
+        <div class="kpi-card invest">
+          <div class="kpi-title">Monthly Average</div>
+          <div class="kpi-value" id="examKpiMonthly">0%</div>
+          <div class="kpi-sub" id="examKpiMonthlySub">0 tests this month</div>
+        </div>
+        <div class="kpi-card income">
+          <div class="kpi-title">Yearly Average</div>
+          <div class="kpi-value" id="examKpiYearly">0%</div>
+          <div class="kpi-sub" id="examKpiYearlySub">0 tests this year</div>
+        </div>
+      </div>
+
+      <!-- Improvement & Target Summary Message -->
+      <div id="examImprovementBanner" class="alert-box info" style="margin-bottom: 1.25rem;"></div>
+
+      <!-- Entry Form + Charts -->
+      <div class="main-grid">
+        <div class="card" id="examFormCard">
+          <h3 id="examFormTitle">Enter Daily Test Marks</h3>
+          <form id="examForm">
+            <div class="form-group">
+              <label for="examDate">Test Date</label>
+              <input type="date" id="examDate" required />
+            </div>
+            <div class="form-group">
+              <label for="examType">Exam</label>
+              <select id="examType" required>
+                <option value="SSC">SSC</option>
+                <option value="Railway">Railway</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="examName">Test Name / Subject</label>
+              <input type="text" id="examName" required placeholder="e.g., SSC CGL Mock 1, RRB NTPC CBT-1" />
+            </div>
+            <div class="form-group">
+              <label for="examTotal">Total Marks (Out of)</label>
+              <input type="number" id="examTotal" step="0.5" min="1" required placeholder="e.g., 100 or 200" oninput="updateExamScorePreview()" />
+            </div>
+            <div class="form-group">
+              <label for="examGot">Marks Got</label>
+              <input type="number" id="examGot" step="0.01" required placeholder="e.g., 145.5" oninput="updateExamScorePreview()" />
+            </div>
+            <div class="form-group">
+              <label for="examNotes">Notes (Optional)</label>
+              <input type="text" id="examNotes" placeholder="Weak topics, accuracy, or remarks" />
+            </div>
+            <div id="examScorePreview" class="profit-preview hidden"></div>
+            <button type="submit" id="examBtn">Save Test Marks</button>
+            <button type="button" id="cancelExamEditBtn" class="btn-secondary hidden" onclick="cancelExamEdit()">Cancel Edit</button>
+            <div id="examStatus" style="font-size:0.85rem; margin-top:0.5rem; text-align:center;"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Marks Analysis & Target Charts</h3>
+          <div class="charts-grid">
+            <div class="chart-box"><canvas id="examTrendChart"></canvas></div>
+            <div class="chart-box"><canvas id="examAvgChart"></canvas></div>
+          </div>
+          <div id="examChartNote" class="chart-note"></div>
+        </div>
+      </div>
+
+      <!-- Exam Marks History Table -->
+      <div class="card">
+        <h3>Daily Test Marks History</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Exam</th>
+                <th>Test / Subject</th>
+                <th>Marks Got / Total</th>
+                <th>Target / Gap</th>
+                <th>Score %</th>
+                <th>Progress vs Prev</th>
+                <th>Notes</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="examHistoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
     // =======================================================
     // GOOGLE APPS SCRIPT WEB APP URL
     // =======================================================
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwwUMukD91QwwrlrSlVtQIEInSV-cB27FdEINOB9AAtYsh912fhPnSMcOkXNIigYE69GQ/exec';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbxF3Vua6uopp75UVamsZ7L5stdZTEuVOwgUd4BJLrS4pYQyzFujvCqSoZc4ier7BtXiyQ/exec';
+
+    const TASK_COLORS = [
+      '#2563eb', '#16a34a', '#7c3aed', '#0891b2', '#ea580c',
+      '#db2777', '#ca8a04', '#dc2626', '#0d9488', '#4f46e5'
+    ];
 
     let allTransactions = [];
     let allProducts = [];
+    let allTasks = [];
+    let allExams = [];
     let currentUsername = '';
+    let activeAppSection = 'finance';
+    let activeTaskSubView = 'daily';
     let barChartInstance = null;
     let pieChartInstance = null;
+    let taskBarChartInstance = null;
+    let taskPieChartInstance = null;
+    let examTrendChartInstance = null;
+    let examAvgChartInstance = null;
     let editingId = null;
     let editingProductId = null;
+    let editingTaskId = null;
+    let editingExamId = null;
     let syncQueue = Promise.resolve();
     let pendingSyncCount = 0;
 
@@ -736,7 +1292,34 @@
       ].join('-');
     }
 
-    document.getElementById('txDate').value = getTodayDateStr();
+    function parseLocalDate(dateStr) {
+      const parts = String(dateStr || '').split('-').map(Number);
+      if (parts.length !== 3 || parts.some(isNaN)) return new Date();
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function formatLocalDate(d) {
+      return [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, '0'),
+        String(d.getDate()).padStart(2, '0')
+      ].join('-');
+    }
+
+    function addDaysToDateStr(dateStr, deltaDays) {
+      const d = parseLocalDate(dateStr);
+      d.setDate(d.getDate() + deltaDays);
+      return formatLocalDate(d);
+    }
+
+    const todayInit = getTodayDateStr();
+    document.getElementById('txDate').value = todayInit;
+    document.getElementById('historyDateFilter').value = todayInit;
+    document.getElementById('taskDate').value = todayInit;
+    document.getElementById('taskViewDate').value = todayInit;
+    document.getElementById('taskWeekDate').value = todayInit;
+    document.getElementById('examDate').value = todayInit;
+    document.getElementById('examRefDate').value = todayInit;
 
     function escapeHtml(str) {
       return String(str == null ? '' : str)
@@ -753,6 +1336,20 @@
       return prefix + Math.abs(n).toLocaleString('en-IN', { maximumFractionDigits: 2 });
     }
 
+    function formatNum(num) {
+      const n = Number(num) || 0;
+      return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
+    }
+
+    function formatMinutesToHM(totalMins) {
+      const m = Math.max(0, Math.round(Number(totalMins) || 0));
+      const hrs = Math.floor(m / 60);
+      const mins = m % 60;
+      if (hrs > 0 && mins > 0) return hrs + 'h ' + mins + 'm';
+      if (hrs > 0) return hrs + 'h 0m';
+      return mins + 'm';
+    }
+
     function generateTxId() {
       return 'tx_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     }
@@ -761,23 +1358,64 @@
       return 'pr_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     }
 
-    function getProductStorageKey() {
-      return 'ft_products_' + (currentUsername || localStorage.getItem('ft_user') || 'default');
+    function generateTaskId() {
+      return 'tk_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function generateExamId() {
+      return 'ex_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+
+    function getUserKeySuffix() {
+      return currentUsername || localStorage.getItem('ft_user') || 'default';
     }
 
     function saveProductsToMemory() {
-      try {
-        localStorage.setItem(getProductStorageKey(), JSON.stringify(allProducts));
-      } catch (e) {}
+      try { localStorage.setItem('ft_products_' + getUserKeySuffix(), JSON.stringify(allProducts)); } catch (e) {}
     }
 
     function loadProductsFromMemory() {
       try {
-        const raw = localStorage.getItem(getProductStorageKey());
+        const raw = localStorage.getItem('ft_products_' + getUserKeySuffix());
         return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
+      } catch (e) { return []; }
+    }
+
+    function saveTasksToMemory() {
+      try { localStorage.setItem('ft_tasks_' + getUserKeySuffix(), JSON.stringify(allTasks)); } catch (e) {}
+    }
+
+    function loadTasksFromMemory() {
+      try {
+        const raw = localStorage.getItem('ft_tasks_' + getUserKeySuffix());
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveExamsToMemory() {
+      try { localStorage.setItem('ft_exams_' + getUserKeySuffix(), JSON.stringify(allExams)); } catch (e) {}
+    }
+
+    function loadExamsFromMemory() {
+      try {
+        const raw = localStorage.getItem('ft_exams_' + getUserKeySuffix());
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    }
+
+    function saveDefaultExamTarget(val) {
+      try { localStorage.setItem('ft_exam_target_' + getUserKeySuffix(), String(val || '')); } catch (e) {}
+    }
+
+    function loadDefaultExamTarget() {
+      try { return localStorage.getItem('ft_exam_target_' + getUserKeySuffix()) || ''; } catch (e) { return ''; }
+    }
+
+    function onDefaultExamTargetChange() {
+      const val = document.getElementById('examDefaultTarget').value.trim();
+      saveDefaultExamTarget(val);
+      updateExamScorePreview();
+      renderExamDashboard();
     }
 
     function switchAuthTab(tab) {
@@ -791,6 +1429,53 @@
       document.getElementById('regError').textContent = '';
       if (!isLogin) {
         document.getElementById('loginSuccess').textContent = '';
+      }
+    }
+
+    function switchAppSection(section) {
+      activeAppSection = section;
+      const isFinance = section === 'finance';
+      const isTasks = section === 'tasks';
+      const isExams = section === 'exams';
+
+      document.getElementById('financeSection').classList.toggle('hidden', !isFinance);
+      document.getElementById('tasksSection').classList.toggle('hidden', !isTasks);
+      document.getElementById('examsSection').classList.toggle('hidden', !isExams);
+
+      document.getElementById('navFinanceBtn').classList.toggle('active', isFinance);
+      document.getElementById('navTasksBtn').classList.toggle('active', isTasks);
+      document.getElementById('navExamsBtn').classList.toggle('active', isExams);
+
+      if (isFinance) {
+        document.getElementById('headerTitle').textContent = 'Personal Finance Dashboard';
+        renderDashboard();
+      } else if (isTasks) {
+        document.getElementById('headerTitle').textContent = 'Daily Tasks & Time Tracker';
+        renderDailyTasksForDate();
+        if (activeTaskSubView === 'analysis') {
+          populateTaskYears();
+          renderTaskAnalysis();
+        }
+      } else {
+        document.getElementById('headerTitle').textContent = 'SSC & Railway Exam Marks Tracker';
+        renderExamDashboard();
+      }
+    }
+
+    function switchTaskSubView(subView) {
+      activeTaskSubView = subView;
+      const isDaily = subView === 'daily';
+
+      document.getElementById('taskDailyView').classList.toggle('hidden', !isDaily);
+      document.getElementById('taskAnalysisView').classList.toggle('hidden', isDaily);
+      document.getElementById('subTabDaily').classList.toggle('active', isDaily);
+      document.getElementById('subTabAnalysis').classList.toggle('active', !isDaily);
+
+      if (isDaily) {
+        renderDailyTasksForDate();
+      } else {
+        populateTaskYears();
+        renderTaskAnalysis();
       }
     }
 
@@ -818,6 +1503,10 @@
     window.addEventListener('resize', () => {
       if (barChartInstance) barChartInstance.resize();
       if (pieChartInstance) pieChartInstance.resize();
+      if (taskBarChartInstance) taskBarChartInstance.resize();
+      if (taskPieChartInstance) taskPieChartInstance.resize();
+      if (examTrendChartInstance) examTrendChartInstance.resize();
+      if (examAvgChartInstance) examAvgChartInstance.resize();
     });
 
     async function apiCall(payload) {
@@ -837,7 +1526,6 @@
       }
     }
 
-    // Background sequential queue so multiple fast edits/saves never collide or refresh the page
     function enqueueBackgroundSync(taskFn) {
       pendingSyncCount++;
       syncQueue = syncQueue.then(async () => {
@@ -939,9 +1627,13 @@
       }
       document.getElementById('txType').value = 'Income';
       cancelEdit();
+      cancelTaskEdit();
+      cancelExamEdit();
       clearSession();
       allTransactions = [];
       allProducts = [];
+      allTasks = [];
+      allExams = [];
       currentUsername = '';
       showLogin();
     }
@@ -963,9 +1655,24 @@
       document.getElementById('loginView').classList.add('hidden');
       document.getElementById('appView').classList.remove('hidden');
       document.getElementById('welcomeText').textContent = 'Logged in as: ' + username;
+
+      const todayStr = getTodayDateStr();
+      document.getElementById('historyDateFilter').value = todayStr;
+      document.getElementById('taskDate').value = todayStr;
+      document.getElementById('taskViewDate').value = todayStr;
+      document.getElementById('taskWeekDate').value = todayStr;
+      document.getElementById('examDate').value = todayStr;
+      document.getElementById('examRefDate').value = todayStr;
+      document.getElementById('examDefaultTarget').value = loadDefaultExamTarget();
+
+      activeTaskSubView = 'daily';
+      switchTaskSubView('daily');
+      switchAppSection('finance');
       handleTxTypeChange();
       loadTransactions();
       loadProducts();
+      loadTasks();
+      loadExams();
     }
 
     async function loadTransactions() {
@@ -1001,9 +1708,1482 @@
           saveProductsToMemory();
           renderProductMemoryUI();
         }
-      } catch (ex) {
-        // Keeps browser memory active if backend is unreachable
+      } catch (ex) {}
+    }
+
+    // =======================================================
+    // DAILY TASKS (INCREMENTAL LOGGING, PARTIAL PENDING & AUTO CARRY FORWARD)
+    // =======================================================
+    async function loadTasks() {
+      allTasks = loadTasksFromMemory();
+      populateTaskYears();
+      renderDailyTasksForDate();
+      if (activeAppSection === 'tasks' && activeTaskSubView === 'analysis') {
+        renderTaskAnalysis();
       }
+
+      try {
+        const token = localStorage.getItem('ft_token');
+        const res = await apiCall({ action: 'getTasks', token });
+        if (res.status === 'success' && Array.isArray(res.tasks)) {
+          allTasks = res.tasks;
+          saveTasksToMemory();
+          populateTaskYears();
+          renderDailyTasksForDate();
+          if (activeAppSection === 'tasks' && activeTaskSubView === 'analysis') {
+            renderTaskAnalysis();
+          }
+        }
+      } catch (ex) {}
+    }
+
+    function onTaskViewDateChange() {
+      const selectedDate = document.getElementById('taskViewDate').value || getTodayDateStr();
+      if (!editingTaskId) {
+        document.getElementById('taskDate').value = selectedDate;
+      }
+      renderDailyTasksForDate();
+    }
+
+    // Calculate extra minutes done on the previous day for a given task so it deducts from today's target
+    function getExtraFromPreviousDay(taskName, dateStr) {
+      const prevDate = addDaysToDateStr(dateStr, -1);
+      const key = String(taskName || '').trim().toLowerCase();
+      const prevTasks = allTasks.filter(t =>
+        String(t.date || '') === prevDate &&
+        String(t.name || '').trim().toLowerCase() === key &&
+        t.status === 'Completed'
+      );
+      if (!prevTasks.length) return 0;
+
+      const prevSpent = prevTasks.reduce((sum, t) => sum + Math.max(0, Number(t.minutes) || 0), 0);
+      const prevTarget = prevTasks.reduce((sum, t) => sum + Math.max(0, Number(t.targetMinutes) || 0), 0);
+      if (prevTarget <= 0) return 0;
+
+      return Math.max(0, prevSpent - prevTarget);
+    }
+
+    // Supports incremental partial completion and exact remaining pending minutes
+    function getTaskTargetMetrics(taskObj) {
+      const baseTarget = Math.max(0, Math.round(Number(taskObj.targetMinutes) || 0));
+      const extraFromPrev = baseTarget > 0 ? getExtraFromPreviousDay(taskObj.name, taskObj.date) : 0;
+      const adjustedTarget = Math.max(0, baseTarget - extraFromPrev);
+      const spent = Math.max(0, Math.round(Number(taskObj.minutes) || 0));
+      const extraToday = baseTarget > 0 ? Math.max(0, spent - adjustedTarget) : 0;
+      const pendingToday = baseTarget > 0 ? Math.max(0, adjustedTarget - spent) : 0;
+      const isPartial = taskObj.status !== 'Completed' && spent > 0 && (baseTarget === 0 || pendingToday > 0);
+
+      return { baseTarget, extraFromPrev, adjustedTarget, spent, extraToday, pendingToday, isPartial };
+    }
+
+    // Unfinished / partially completed tasks from earlier dates (< selectedDate) auto-carry forward
+    function getEarlierPendingTasks(selectedDate) {
+      return allTasks
+        .filter(t => {
+          const d = String(t.date || '');
+          if (!d || d >= selectedDate) return false;
+          const m = getTaskTargetMetrics(t);
+          return t.status !== 'Completed' || m.pendingToday > 0;
+        })
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    }
+
+    function renderPrevDayPendingBanner(selectedDate, earlierPending) {
+      const banner = document.getElementById('prevDayPendingBanner');
+
+      if (!earlierPending.length) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+
+      const summary = earlierPending.map(t => {
+        const m = getTaskTargetMetrics(t);
+        const remText = m.pendingToday > 0 ? ' (' + formatMinutesToHM(m.pendingToday) + ' left)' : '';
+        return escapeHtml(t.name) + remText;
+      }).join(', ');
+
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div>
+          <strong class="negative">Auto-carried pending tasks:</strong> ${summary} — log time directly below or save all to ${escapeHtml(selectedDate)}.
+        </div>
+        <button type="button" class="btn-carry" onclick="carryAllEarlierToDate('${escapeHtml(selectedDate)}')">Save All to ${escapeHtml(selectedDate)}</button>
+      `;
+    }
+
+    // Commit a carry-forward (optionally logging new time right away on the destination date)
+    function carryTaskForward(id, targetNextDate, initialLoggedMinutes) {
+      const idx = allTasks.findIndex(t => String(t.id) === String(id));
+      if (idx === -1) return;
+
+      const task = allTasks[idx];
+      const m = getTaskTargetMetrics(task);
+      const nextDate = targetNextDate || addDaysToDateStr(task.date, 1);
+      const remainingMins = m.pendingToday;
+      const addNow = Math.max(0, Math.round(Number(initialLoggedMinutes) || 0));
+
+      if (task.status === 'Completed' && remainingMins <= 0) return;
+
+      if (editingTaskId && String(editingTaskId) === String(id)) {
+        cancelTaskEdit();
+      }
+
+      const token = localStorage.getItem('ft_token');
+      const statusEl = document.getElementById('taskFormStatus');
+      const carryTargetMins = remainingMins > 0 ? remainingMins : m.baseTarget;
+
+      // Merge into an unfinished task with the same name on nextDate ONLY when moving without immediate direct row-logging
+      const nextIdx = (addNow === 0)
+        ? allTasks.findIndex(t =>
+            String(t.date || '') === nextDate &&
+            String(t.name || '').trim().toLowerCase() === String(task.name || '').trim().toLowerCase() &&
+            t.status !== 'Completed'
+          )
+        : -1;
+
+      let nextTaskObj = null;
+      let feedbackMsg = '';
+
+      if (nextIdx !== -1) {
+        const existingNext = allTasks[nextIdx];
+        const nextNoteSuffix = '+' + formatMinutesToHM(carryTargetMins) + ' carried from ' + task.date;
+        nextTaskObj = {
+          ...existingNext,
+          targetMinutes: Math.max(0, Number(existingNext.targetMinutes) || 0) + carryTargetMins,
+          notes: existingNext.notes ? (existingNext.notes + ' | ' + nextNoteSuffix) : nextNoteSuffix
+        };
+        allTasks[nextIdx] = nextTaskObj;
+        feedbackMsg = 'Carried ' + task.name + ' (' + formatMinutesToHM(carryTargetMins) + ') to ' + nextDate + '!';
+      } else {
+        let newStatus = 'Pending';
+        if (addNow > 0) {
+          if (carryTargetMins > 0 && addNow < carryTargetMins) {
+            newStatus = 'Pending';
+            const remAfter = carryTargetMins - addNow;
+            feedbackMsg = task.name + ': Added ' + formatMinutesToHM(addNow) + '. Remaining ' + formatMinutesToHM(remAfter) + ' is still pending.';
+          } else {
+            newStatus = 'Completed';
+            const extraDone = carryTargetMins > 0 ? Math.max(0, addNow - carryTargetMins) : 0;
+            feedbackMsg = task.name + ' completed (' + formatMinutesToHM(addNow) + ')' +
+              (extraDone > 0 ? ' — +' + formatMinutesToHM(extraDone) + ' extra will minus from tomorrow!' : '!');
+          }
+        } else {
+          feedbackMsg = 'Carried ' + task.name + (carryTargetMins > 0 ? ' (' + formatMinutesToHM(carryTargetMins) + ')' : '') + ' to ' + nextDate + '!';
+        }
+
+        nextTaskObj = {
+          id: generateTaskId(),
+          date: nextDate,
+          name: task.name,
+          status: newStatus,
+          minutes: addNow,
+          targetMinutes: carryTargetMins,
+          notes: 'Carried from ' + task.date + (task.notes ? ' (' + task.notes + ')' : '')
+        };
+        allTasks.push(nextTaskObj);
+      }
+
+      // Preserve partial work done on original day without double-counting pending time
+      let updatedOldTask = null;
+      let deleteOldTaskId = null;
+      if (m.spent > 0) {
+        const oldNote = (task.notes ? task.notes + ' | ' : '') + formatMinutesToHM(carryTargetMins) + ' carried to ' + nextDate;
+        updatedOldTask = {
+          ...task,
+          status: 'Completed',
+          targetMinutes: m.spent,
+          notes: oldNote
+        };
+        allTasks[idx] = updatedOldTask;
+      } else {
+        deleteOldTaskId = task.id;
+        allTasks.splice(idx, 1);
+      }
+
+      saveTasksToMemory();
+      populateTaskYears();
+      renderDailyTasksForDate();
+      if (activeAppSection === 'tasks' && activeTaskSubView === 'analysis') {
+        renderTaskAnalysis();
+      }
+
+      statusEl.style.color = '#64748b';
+      statusEl.textContent = 'Saving carried task to ' + nextDate + '...';
+
+      enqueueBackgroundSync(async () => {
+        try {
+          if (deleteOldTaskId) {
+            await apiCall({ action: 'deleteTask', token, id: deleteOldTaskId }).catch(() => {});
+          } else if (updatedOldTask) {
+            await apiCall({ action: 'saveTask', token, ...updatedOldTask }).catch(() => {});
+          }
+          await apiCall({ action: 'saveTask', token, ...nextTaskObj }).catch(() => {});
+          if (pendingSyncCount <= 1) {
+            statusEl.style.color = '#16a34a';
+            statusEl.textContent = feedbackMsg;
+          }
+        } catch (ex) {
+          if (pendingSyncCount <= 1) {
+            statusEl.style.color = '#16a34a';
+            statusEl.textContent = feedbackMsg + ' (Saved in browser memory)';
+          }
+        }
+      });
+    }
+
+    function carryAllEarlierToDate(targetDate) {
+      const idsToCarry = getEarlierPendingTasks(targetDate).map(t => t.id);
+      idsToCarry.forEach(id => carryTaskForward(id, targetDate, 0));
+    }
+
+    function renderDailyTasksForDate() {
+      const selectedDate = document.getElementById('taskViewDate').value || getTodayDateStr();
+      document.getElementById('taskListHeading').textContent = 'Tasks for ' + selectedDate;
+
+      const items = allTasks.filter(t => String(t.date || '') === selectedDate);
+      const earlierPending = getEarlierPendingTasks(selectedDate);
+      renderPrevDayPendingBanner(selectedDate, earlierPending);
+
+      const tbody = document.getElementById('taskTableBody');
+
+      if (!items.length && !earlierPending.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;">No tasks added for ${escapeHtml(selectedDate)}</td></tr>`;
+        return;
+      }
+
+      const ownRowsHtml = items.map(item => {
+        const isCompleted = item.status === 'Completed';
+        const metrics = getTaskTargetMetrics(item);
+
+        let targetDisplay = metrics.baseTarget > 0 ? formatMinutesToHM(metrics.adjustedTarget) : '-';
+        let targetSub = '';
+        if (metrics.extraFromPrev > 0) {
+          targetSub = `<span class="sub-meta positive">-${escapeHtml(formatMinutesToHM(metrics.extraFromPrev))} extra from yesterday (Base ${escapeHtml(formatMinutesToHM(metrics.baseTarget))})</span>`;
+        }
+
+        const badgeClass = isCompleted ? 'Completed' : (metrics.isPartial ? 'Partial' : 'Pending');
+        const badgeLabel = isCompleted ? 'Completed' : (metrics.isPartial ? 'Partial Pending' : 'Pending');
+
+        let progressMeta = '';
+        if (isCompleted) {
+          if (metrics.extraToday > 0) {
+            progressMeta = `<span class="sub-meta positive">+${escapeHtml(formatMinutesToHM(metrics.extraToday))} more time (deducts tomorrow)</span>`;
+          } else if (metrics.pendingToday > 0) {
+            progressMeta = `<span class="sub-meta negative">${escapeHtml(formatMinutesToHM(metrics.pendingToday))} remaining pending</span>`;
+          }
+        } else {
+          if (metrics.spent > 0 && metrics.pendingToday > 0) {
+            progressMeta = `<span class="sub-meta"><strong class="positive">Done: ${escapeHtml(formatMinutesToHM(metrics.spent))}</strong> • <strong class="negative">Remaining: ${escapeHtml(formatMinutesToHM(metrics.pendingToday))}</strong></span>`;
+          } else if (metrics.spent > 0) {
+            progressMeta = `<span class="sub-meta positive">Done: ${escapeHtml(formatMinutesToHM(metrics.spent))}</span>`;
+          } else if (metrics.pendingToday > 0) {
+            progressMeta = `<span class="sub-meta negative">Remaining: ${escapeHtml(formatMinutesToHM(metrics.pendingToday))}</span>`;
+          } else if (metrics.adjustedTarget === 0 && metrics.extraFromPrev > 0) {
+            progressMeta = `<span class="sub-meta positive">Covered by yesterday's extra time!</span>`;
+          }
+        }
+
+        const timeCell = isCompleted
+          ? `<span style="font-weight:600; color:var(--income);">${escapeHtml(formatMinutesToHM(metrics.spent))}</span>${progressMeta}`
+          : `
+            ${progressMeta}
+            <div class="inline-time-box" style="margin-top:${progressMeta ? '0.3rem' : '0'};">
+              <input type="number" min="0" max="24" step="1" value="0" data-time-role="hrs" aria-label="Hours to add" />
+              <span>h</span>
+              <input type="number" min="0" max="59" step="1" value="0" data-time-role="mins" aria-label="Minutes to add" />
+              <span>m</span>
+            </div>
+          `;
+
+        const showCarryBtn = (!isCompleted) || (metrics.pendingToday > 0);
+        const actionButtons = isCompleted
+          ? `
+            ${showCarryBtn ? `<button type="button" class="btn-carry" data-task-action="carry" data-id="${escapeHtml(item.id)}">Carry → Next Day</button>` : ''}
+            <button type="button" class="btn-edit" data-task-action="edit" data-id="${escapeHtml(item.id)}">Edit</button>
+            <button type="button" class="btn-del" data-task-action="undo" data-id="${escapeHtml(item.id)}">Reopen</button>
+            <button type="button" class="btn-del" data-task-action="delete" data-id="${escapeHtml(item.id)}">Del</button>
+          `
+          : `
+            <button type="button" class="btn-sell" data-task-action="log" data-id="${escapeHtml(item.id)}">+ Add Time</button>
+            <button type="button" class="btn-carry" data-task-action="carry" data-id="${escapeHtml(item.id)}">Carry → Next Day</button>
+            <button type="button" class="btn-edit" data-task-action="edit" data-id="${escapeHtml(item.id)}">Edit</button>
+            <button type="button" class="btn-del" data-task-action="delete" data-id="${escapeHtml(item.id)}">Del</button>
+          `;
+
+        return `
+          <tr>
+            <td style="font-weight:600;">${escapeHtml(item.name)}</td>
+            <td class="nowrap"><strong>${escapeHtml(targetDisplay)}</strong>${targetSub}</td>
+            <td class="nowrap"><span class="badge badge-${badgeClass}">${badgeLabel}</span></td>
+            <td class="nowrap">${timeCell}</td>
+            <td>${escapeHtml(item.notes || '-')}</td>
+            <td class="nowrap"><div class="action-btns">${actionButtons}</div></td>
+          </tr>
+        `;
+      }).join('');
+
+      // Auto-carried rows from earlier dates (< selectedDate)
+      const carriedRowsHtml = earlierPending.map(src => {
+        const m = getTaskTargetMetrics(src);
+        const remMins = m.pendingToday > 0 ? m.pendingToday : m.baseTarget;
+        const targetDisplay = remMins > 0 ? formatMinutesToHM(remMins) : '-';
+        const prevDoneNote = m.spent > 0
+          ? `<span class="sub-meta">Earlier done on ${escapeHtml(src.date)}: ${escapeHtml(formatMinutesToHM(m.spent))}</span>`
+          : '';
+
+        return `
+          <tr style="background:#fffbeb;">
+            <td style="font-weight:600;">
+              ${escapeHtml(src.name)}
+              <span class="sub-meta" style="color:var(--warn);">Auto-carried from ${escapeHtml(src.date)}</span>
+            </td>
+            <td class="nowrap"><strong>${escapeHtml(targetDisplay)}</strong>${prevDoneNote}</td>
+            <td class="nowrap"><span class="badge badge-Partial">Carried Pending</span></td>
+            <td class="nowrap">
+              <span class="sub-meta negative">Remaining: ${escapeHtml(targetDisplay)}</span>
+              <div class="inline-time-box" style="margin-top:0.3rem;">
+                <input type="number" min="0" max="24" step="1" value="0" data-time-role="hrs" aria-label="Hours to add" />
+                <span>h</span>
+                <input type="number" min="0" max="59" step="1" value="0" data-time-role="mins" aria-label="Minutes to add" />
+                <span>m</span>
+              </div>
+            </td>
+            <td>${escapeHtml(src.notes || '-')}</td>
+            <td class="nowrap">
+              <div class="action-btns">
+                <button type="button" class="btn-sell" data-task-action="log-carried" data-id="${escapeHtml(src.id)}">+ Add Time</button>
+                <button type="button" class="btn-carry" data-task-action="carry-to-today" data-id="${escapeHtml(src.id)}">Save Here</button>
+                <button type="button" class="btn-del" data-task-action="delete" data-id="${escapeHtml(src.id)}">Del</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.innerHTML = ownRowsHtml + carriedRowsHtml;
+    }
+
+    function upsertTaskInstant(taskObj, statusMessage) {
+      const statusEl = document.getElementById('taskFormStatus');
+      const token = localStorage.getItem('ft_token');
+      const existingIdx = allTasks.findIndex(t => String(t.id) === String(taskObj.id));
+
+      if (existingIdx !== -1) {
+        allTasks[existingIdx] = { ...taskObj };
+      } else {
+        allTasks.push({ ...taskObj });
+      }
+
+      saveTasksToMemory();
+      populateTaskYears();
+      renderDailyTasksForDate();
+      if (activeAppSection === 'tasks' && activeTaskSubView === 'analysis') {
+        renderTaskAnalysis();
+      }
+
+      statusEl.style.color = '#64748b';
+      statusEl.textContent = 'Saving task in background...';
+
+      enqueueBackgroundSync(async () => {
+        try {
+          const res = await apiCall({ action: 'saveTask', token, ...taskObj });
+          if (pendingSyncCount <= 1) {
+            statusEl.style.color = '#16a34a';
+            statusEl.textContent = res.status === 'success'
+              ? (statusMessage || 'Task saved to database!')
+              : (statusMessage || 'Task saved in browser memory!');
+          }
+        } catch (ex) {
+          if (pendingSyncCount <= 1) {
+            statusEl.style.color = '#16a34a';
+            statusEl.textContent = statusMessage || 'Task saved in browser memory!';
+          }
+        }
+      });
+    }
+
+    document.getElementById('taskForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('taskFormStatus');
+      const date = document.getElementById('taskDate').value;
+      const name = document.getElementById('taskName').value.trim();
+      let taskStatus = document.getElementById('taskStatusSelect').value;
+
+      const tHrs = Math.max(0, parseInt(document.getElementById('taskTargetHours').value, 10) || 0);
+      const tMins = Math.max(0, Math.min(59, parseInt(document.getElementById('taskTargetMinutes').value, 10) || 0));
+      const targetMinutes = (tHrs * 60) + tMins;
+
+      const hrs = Math.max(0, parseInt(document.getElementById('taskHours').value, 10) || 0);
+      const mins = Math.max(0, Math.min(59, parseInt(document.getElementById('taskMinutes').value, 10) || 0));
+      const totalMinutes = (hrs * 60) + mins;
+      const notes = document.getElementById('taskNotes').value.trim();
+
+      if (!date || !name) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Please enter a valid date and task name.';
+        return;
+      }
+
+      const extraPrev = targetMinutes > 0 ? getExtraFromPreviousDay(name, date) : 0;
+      const effectiveTarget = Math.max(0, targetMinutes - extraPrev);
+
+      let saveMsg = 'Task saved!';
+      if (targetMinutes > 0) {
+        if (totalMinutes >= effectiveTarget && (totalMinutes > 0 || effectiveTarget === 0)) {
+          taskStatus = 'Completed';
+          const extra = Math.max(0, totalMinutes - effectiveTarget);
+          saveMsg = extra > 0
+            ? 'Task completed! +' + formatMinutesToHM(extra) + ' extra deducts from tomorrow.'
+            : 'Task completed!';
+        } else {
+          taskStatus = 'Pending';
+          const rem = Math.max(0, effectiveTarget - totalMinutes);
+          saveMsg = totalMinutes > 0
+            ? 'Partial progress saved! Done: ' + formatMinutesToHM(totalMinutes) + ', Remaining: ' + formatMinutesToHM(rem) + ' pending.'
+            : 'Pending task saved (' + formatMinutesToHM(effectiveTarget) + ' target).';
+        }
+      } else if (taskStatus === 'Completed' && totalMinutes <= 0) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Please enter time spent to mark completed.';
+        return;
+      }
+
+      const taskObj = {
+        id: editingTaskId || generateTaskId(),
+        date,
+        name,
+        status: taskStatus,
+        minutes: totalMinutes,
+        targetMinutes,
+        notes
+      };
+
+      document.getElementById('taskViewDate').value = date;
+      cancelTaskEdit();
+      document.getElementById('taskDate').value = date;
+      upsertTaskInstant(taskObj, saveMsg);
+    });
+
+    function startTaskEdit(id) {
+      const task = allTasks.find(t => String(t.id) === String(id));
+      if (!task) return;
+
+      editingTaskId = task.id;
+      const mins = Math.max(0, Math.round(Number(task.minutes) || 0));
+      const tMins = Math.max(0, Math.round(Number(task.targetMinutes) || 0));
+
+      document.getElementById('taskDate').value = task.date;
+      document.getElementById('taskName').value = task.name;
+      document.getElementById('taskStatusSelect').value = task.status;
+      document.getElementById('taskTargetHours').value = String(Math.floor(tMins / 60));
+      document.getElementById('taskTargetMinutes').value = String(tMins % 60);
+      document.getElementById('taskHours').value = String(Math.floor(mins / 60));
+      document.getElementById('taskMinutes').value = String(mins % 60);
+      document.getElementById('taskNotes').value = task.notes || '';
+
+      document.getElementById('taskFormTitle').textContent = 'Edit Daily Task';
+      document.getElementById('taskBtn').textContent = 'Update Task';
+      document.getElementById('cancelTaskEditBtn').classList.remove('hidden');
+      document.getElementById('taskFormCard').classList.add('editing-card');
+      document.getElementById('taskFormStatus').textContent = '';
+
+      document.getElementById('taskFormCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('taskHours').focus();
+    }
+
+    function cancelTaskEdit() {
+      editingTaskId = null;
+      document.getElementById('taskFormTitle').textContent = 'Add Daily Task';
+      document.getElementById('taskBtn').textContent = 'Save Task';
+      document.getElementById('cancelTaskEditBtn').classList.add('hidden');
+      document.getElementById('taskFormCard').classList.remove('editing-card');
+      document.getElementById('taskDate').value = document.getElementById('taskViewDate').value || getTodayDateStr();
+      document.getElementById('taskName').value = '';
+      document.getElementById('taskStatusSelect').value = 'Pending';
+      document.getElementById('taskTargetHours').value = '1';
+      document.getElementById('taskTargetMinutes').value = '0';
+      document.getElementById('taskHours').value = '0';
+      document.getElementById('taskMinutes').value = '0';
+      document.getElementById('taskNotes').value = '';
+    }
+
+    function deleteTask(id) {
+      if (!confirm('Delete this task?')) return;
+      const idx = allTasks.findIndex(t => String(t.id) === String(id));
+      if (idx === -1) return;
+
+      if (editingTaskId && String(editingTaskId) === String(id)) {
+        cancelTaskEdit();
+      }
+
+      allTasks.splice(idx, 1);
+      saveTasksToMemory();
+      populateTaskYears();
+      renderDailyTasksForDate();
+
+      const token = localStorage.getItem('ft_token');
+      const statusEl = document.getElementById('taskFormStatus');
+      statusEl.style.color = '#64748b';
+      statusEl.textContent = 'Deleting task...';
+
+      enqueueBackgroundSync(async () => {
+        try {
+          await apiCall({ action: 'deleteTask', token, id });
+        } catch (ex) {}
+        if (pendingSyncCount <= 1) {
+          statusEl.style.color = '#16a34a';
+          statusEl.textContent = 'Task deleted.';
+        }
+      });
+    }
+
+    document.getElementById('taskTableBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-task-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-task-action');
+      const id = btn.getAttribute('data-id');
+      const selectedDate = document.getElementById('taskViewDate').value || getTodayDateStr();
+
+      if (action === 'log') {
+        const existing = allTasks.find(t => String(t.id) === String(id));
+        if (!existing) return;
+
+        const row = btn.closest('tr');
+        const hrsInput = row.querySelector('input[data-time-role="hrs"]');
+        const minsInput = row.querySelector('input[data-time-role="mins"]');
+        const addHrs = Math.max(0, parseInt(hrsInput ? hrsInput.value : '0', 10) || 0);
+        const addMins = Math.max(0, Math.min(59, parseInt(minsInput ? minsInput.value : '0', 10) || 0));
+        const loggedNow = (addHrs * 60) + addMins;
+
+        const metrics = getTaskTargetMetrics(existing);
+        const newTotalSpent = metrics.spent + loggedNow;
+
+        if (loggedNow <= 0 && metrics.adjustedTarget > 0) {
+          const statusEl = document.getElementById('taskFormStatus');
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = 'Enter hours or minutes to add (e.g., 2h or 1h).';
+          if (hrsInput) hrsInput.focus();
+          return;
+        }
+
+        let newStatus = 'Completed';
+        let msg = '';
+
+        if (metrics.baseTarget > 0 && newTotalSpent < metrics.adjustedTarget) {
+          newStatus = 'Pending';
+          const remaining = metrics.adjustedTarget - newTotalSpent;
+          msg = existing.name + ': Added ' + formatMinutesToHM(loggedNow) + ' (Total done: ' + formatMinutesToHM(newTotalSpent) + '). Remaining ' + formatMinutesToHM(remaining) + ' is still pending.';
+        } else {
+          newStatus = 'Completed';
+          const extraDone = metrics.baseTarget > 0 ? Math.max(0, newTotalSpent - metrics.adjustedTarget) : 0;
+          msg = existing.name + ' completed (' + formatMinutesToHM(newTotalSpent) + ')' +
+            (extraDone > 0 ? ' — +' + formatMinutesToHM(extraDone) + ' extra will minus from tomorrow!' : '!');
+        }
+
+        upsertTaskInstant({
+          ...existing,
+          status: newStatus,
+          minutes: newTotalSpent
+        }, msg);
+      } else if (action === 'log-carried') {
+        const row = btn.closest('tr');
+        const hrsInput = row.querySelector('input[data-time-role="hrs"]');
+        const minsInput = row.querySelector('input[data-time-role="mins"]');
+        const addHrs = Math.max(0, parseInt(hrsInput ? hrsInput.value : '0', 10) || 0);
+        const addMins = Math.max(0, Math.min(59, parseInt(minsInput ? minsInput.value : '0', 10) || 0));
+        const loggedNow = (addHrs * 60) + addMins;
+
+        if (loggedNow <= 0) {
+          const statusEl = document.getElementById('taskFormStatus');
+          statusEl.style.color = '#dc2626';
+          statusEl.textContent = 'Enter hours or minutes to add to this carried task.';
+          if (hrsInput) hrsInput.focus();
+          return;
+        }
+
+        carryTaskForward(id, selectedDate, loggedNow);
+      } else if (action === 'carry-to-today') {
+        carryTaskForward(id, selectedDate, 0);
+      } else if (action === 'carry') {
+        carryTaskForward(id, addDaysToDateStr(selectedDate, 1), 0);
+      } else if (action === 'undo') {
+        const existing = allTasks.find(t => String(t.id) === String(id));
+        if (!existing) return;
+        upsertTaskInstant({
+          ...existing,
+          status: 'Pending'
+        }, existing.name + ' reopened as Pending.');
+      } else if (action === 'edit') {
+        startTaskEdit(id);
+      } else if (action === 'delete') {
+        deleteTask(id);
+      }
+    });
+
+    function populateTaskYears() {
+      const yearSelect = document.getElementById('taskYearFilter');
+      const currentYear = String(new Date().getFullYear());
+      const years = new Set([currentYear]);
+      allTasks.forEach(t => {
+        const d = String(t.date || '');
+        if (d.length >= 4) years.add(d.slice(0, 4));
+      });
+      const sorted = Array.from(years).sort().reverse();
+      const prev = yearSelect.value;
+      yearSelect.innerHTML = sorted.map(y => `<option value="${y}">${y}</option>`).join('');
+      yearSelect.value = sorted.includes(prev) ? prev : currentYear;
+    }
+
+    function getWeekDatesMonToSun(refDateStr) {
+      const ref = parseLocalDate(refDateStr || getTodayDateStr());
+      const dayOfWeek = ref.getDay();
+      const diffToMonday = dayOfWeek === 0 ? -6 : (1 - dayOfWeek);
+      const monday = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate() + diffToMonday);
+      const dates = [];
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+        dates.push(formatLocalDate(d));
+      }
+      return dates;
+    }
+
+    function renderTaskAnalysis() {
+      const mode = document.getElementById('taskAnalysisMode').value;
+      document.getElementById('taskWeekFilterWrap').classList.toggle('hidden', mode !== 'weekly');
+      document.getElementById('taskYearFilterWrap').classList.toggle('hidden', mode !== 'monthly');
+      document.getElementById('taskMonthFilterWrap').classList.toggle('hidden', mode !== 'monthly');
+
+      const todayStr = getTodayDateStr();
+      const selectedYear = document.getElementById('taskYearFilter').value || String(new Date().getFullYear());
+      const selectedMonth = document.getElementById('taskMonthFilter').value || 'ALL';
+      const weekRefDate = document.getElementById('taskWeekDate').value || todayStr;
+
+      let labels = [];
+      let periodAllSaved = [];
+      let chartTasksWithTime = [];
+      let barTitle = '';
+      let periodNote = '';
+
+      if (mode === 'weekly') {
+        const weekDates = getWeekDatesMonToSun(weekRefDate);
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        labels = weekDates.map((d, i) => dayNames[i] + ' (' + d.slice(5) + ')');
+        const weekSet = new Set(weekDates);
+        periodAllSaved = allTasks.filter(t => weekSet.has(String(t.date || '')));
+        chartTasksWithTime = periodAllSaved.filter(t => (Number(t.minutes) || 0) > 0);
+        barTitle = 'Weekly Comparison (' + weekDates[0] + ' to ' + weekDates[6] + ')';
+        periodNote = 'Showing task hours for week: ' + weekDates[0] + ' to ' + weekDates[6];
+      } else if (mode === 'monthly') {
+        labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        const yearTasks = allTasks.filter(t => String(t.date || '').startsWith(selectedYear));
+        chartTasksWithTime = yearTasks.filter(t => (Number(t.minutes) || 0) > 0);
+        periodAllSaved = yearTasks.filter(t => selectedMonth === 'ALL' || String(t.date || '').slice(5, 7) === selectedMonth);
+        barTitle = 'Monthly Comparison (' + selectedYear + ')';
+        periodNote = selectedMonth === 'ALL'
+          ? 'Showing all months of ' + selectedYear
+          : 'Summary & alerts filtered for ' + selectedYear + '-' + selectedMonth + ' (Bar chart compares all months of ' + selectedYear + ')';
+      } else {
+        const yearsSet = new Set(allTasks.map(t => String(t.date || '').slice(0, 4)).filter(Boolean));
+        const years = yearsSet.size ? Array.from(yearsSet).sort() : [String(new Date().getFullYear())];
+        labels = years;
+        periodAllSaved = allTasks.slice();
+        chartTasksWithTime = allTasks.filter(t => (Number(t.minutes) || 0) > 0);
+        barTitle = 'Annual Comparison (All Years)';
+        periodNote = 'Comparing total hours logged year by year';
+      }
+
+      let totalSpentMinutes = 0;
+      let totalCompletedCount = 0;
+      let totalExtraMinutes = 0;
+      const pendingItems = [];
+      const categoryMap = {};
+
+      periodAllSaved.forEach(t => {
+        const rawName = String(t.name || 'Other').trim() || 'Other';
+        const key = rawName.toLowerCase();
+        if (!categoryMap[key]) {
+          categoryMap[key] = {
+            name: rawName,
+            completedCount: 0,
+            targetMinutes: 0,
+            spentMinutes: 0,
+            pendingMinutes: 0,
+            extraMinutes: 0
+          };
+        }
+
+        const m = getTaskTargetMetrics(t);
+        categoryMap[key].targetMinutes += m.adjustedTarget;
+        categoryMap[key].spentMinutes += m.spent;
+        categoryMap[key].pendingMinutes += m.pendingToday;
+        categoryMap[key].extraMinutes += m.extraToday;
+
+        totalSpentMinutes += m.spent;
+        totalExtraMinutes += m.extraToday;
+
+        if (t.status === 'Completed') {
+          totalCompletedCount += 1;
+          categoryMap[key].completedCount += 1;
+          if (m.pendingToday > 0) {
+            pendingItems.push({ date: t.date, name: rawName, pending: m.pendingToday, reason: 'Short of target' });
+          }
+        } else {
+          pendingItems.push({
+            date: t.date,
+            name: rawName,
+            pending: m.pendingToday,
+            reason: m.spent > 0 ? 'Partial (' + formatMinutesToHM(m.spent) + ' done)' : 'Not completed'
+          });
+        }
+      });
+
+      const breakdownList = Object.values(categoryMap).sort((a, b) => b.spentMinutes - a.spentMinutes);
+
+      // Update KPI Cards
+      document.getElementById('taskKpiHours').textContent = formatMinutesToHM(totalSpentMinutes);
+      document.getElementById('taskKpiCompleted').textContent = String(totalCompletedCount);
+      document.getElementById('taskKpiPending').textContent = String(pendingItems.length);
+      document.getElementById('taskKpiExtra').textContent = formatMinutesToHM(totalExtraMinutes);
+      document.getElementById('taskChartNote').textContent = periodNote;
+
+      // Render Pending Tasks Alert Message
+      const pendingAlertEl = document.getElementById('taskPendingAlert');
+      if (pendingItems.length > 0) {
+        const sortedPending = pendingItems.slice().sort((a, b) => b.date.localeCompare(a.date));
+        const shown = sortedPending.slice(0, 6);
+        const extraMoreCount = sortedPending.length - shown.length;
+        pendingAlertEl.className = 'alert-box pending';
+        pendingAlertEl.innerHTML = `
+          <div class="alert-title negative">Pending Task Alert (${pendingItems.length} pending)</div>
+          <div>You have incomplete or partially completed tasks in this period:</div>
+          <ul class="alert-list">
+            ${shown.map(p => `<li><strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.date)}) — ${p.pending > 0 ? escapeHtml(formatMinutesToHM(p.pending)) + ' remaining ' : ''}(${escapeHtml(p.reason)})</li>`).join('')}
+            ${extraMoreCount > 0 ? `<li>...and ${extraMoreCount} more pending entries.</li>` : ''}
+          </ul>
+        `;
+      } else {
+        pendingAlertEl.className = 'alert-box extra';
+        pendingAlertEl.innerHTML = `
+          <div class="alert-title positive">No Pending Tasks!</div>
+          <div>${periodAllSaved.length ? 'All scheduled tasks and daily targets are completed for this period.' : 'No tasks added for this period yet.'}</div>
+        `;
+      }
+
+      // Render More Time Spent (Extra Time) Alert Message
+      const extraAlertEl = document.getElementById('taskExtraAlert');
+      const extraByWork = breakdownList.filter(b => b.extraMinutes > 0).sort((a, b) => b.extraMinutes - a.extraMinutes);
+      const mostTimeWork = breakdownList.find(b => b.spentMinutes > 0);
+      if (extraByWork.length > 0) {
+        extraAlertEl.className = 'alert-box extra';
+        extraAlertEl.innerHTML = `
+          <div class="alert-title positive">More Time Spent (Extra Effort)</div>
+          <div>You spent extra time beyond your target (automatically minused from the next day):</div>
+          <ul class="alert-list">
+            ${extraByWork.map(b => `<li><strong>${escapeHtml(b.name)}</strong>: +${escapeHtml(formatMinutesToHM(b.extraMinutes))} extra time spent (Total: ${escapeHtml(formatMinutesToHM(b.spentMinutes))})</li>`).join('')}
+          </ul>
+        `;
+      } else {
+        extraAlertEl.className = 'alert-box info';
+        extraAlertEl.innerHTML = `
+          <div class="alert-title">More Time Spent Summary</div>
+          <div>${mostTimeWork
+            ? 'Most time spent on <strong>' + escapeHtml(mostTimeWork.name) + '</strong> (' + escapeHtml(formatMinutesToHM(mostTimeWork.spentMinutes)) + '). Spend more than your daily target to earn next-day time deduction.'
+            : 'Complete tasks with more than your daily target time to see extra time highlights and next-day deductions here.'}</div>
+        `;
+      }
+
+      // Render Breakdown Table
+      const breakdownBody = document.getElementById('taskBreakdownBody');
+      breakdownBody.innerHTML = breakdownList.map(item => {
+        const pct = totalSpentMinutes > 0 ? ((item.spentMinutes / totalSpentMinutes) * 100).toFixed(1) : '0.0';
+        return `
+          <tr>
+            <td style="font-weight:600;">${escapeHtml(item.name)}</td>
+            <td class="nowrap">${item.completedCount}</td>
+            <td class="nowrap">${item.targetMinutes > 0 ? escapeHtml(formatMinutesToHM(item.targetMinutes)) : '-'}</td>
+            <td class="nowrap" style="font-weight:600;">${escapeHtml(formatMinutesToHM(item.spentMinutes))}</td>
+            <td class="nowrap ${item.pendingMinutes > 0 ? 'negative' : ''}">${item.pendingMinutes > 0 ? escapeHtml(formatMinutesToHM(item.pendingMinutes)) : '-'}</td>
+            <td class="nowrap ${item.extraMinutes > 0 ? 'positive' : ''}">${item.extraMinutes > 0 ? '+' + escapeHtml(formatMinutesToHM(item.extraMinutes)) : '-'}</td>
+            <td class="nowrap">${pct}%</td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="7" style="text-align:center;">No task records for this period yet</td></tr>';
+
+      // Build Stacked Bar Chart Datasets (includes partial logged hours)
+      const barCatNamesMap = {};
+      chartTasksWithTime.forEach(t => {
+        const raw = String(t.name || 'Other').trim() || 'Other';
+        const key = raw.toLowerCase();
+        if (!barCatNamesMap[key]) barCatNamesMap[key] = raw;
+      });
+
+      const catKeys = Object.keys(barCatNamesMap);
+      const weekDatesLookup = mode === 'weekly' ? getWeekDatesMonToSun(weekRefDate) : [];
+
+      let datasets = catKeys.map((key, idx) => {
+        const dataArr = Array(labels.length).fill(0);
+        chartTasksWithTime.forEach(t => {
+          if ((String(t.name || 'Other').trim().toLowerCase() || 'other') !== key) return;
+          const hrs = Number(((Number(t.minutes) || 0) / 60).toFixed(2));
+          if (mode === 'weekly') {
+            const slot = weekDatesLookup.indexOf(String(t.date || ''));
+            if (slot !== -1) dataArr[slot] = Number((dataArr[slot] + hrs).toFixed(2));
+          } else if (mode === 'monthly') {
+            const mIdx = parseInt(String(t.date || '').slice(5, 7), 10) - 1;
+            if (mIdx >= 0 && mIdx < 12) dataArr[mIdx] = Number((dataArr[mIdx] + hrs).toFixed(2));
+          } else {
+            const yIdx = labels.indexOf(String(t.date || '').slice(0, 4));
+            if (yIdx !== -1) dataArr[yIdx] = Number((dataArr[yIdx] + hrs).toFixed(2));
+          }
+        });
+
+        return {
+          label: barCatNamesMap[key],
+          data: dataArr,
+          backgroundColor: TASK_COLORS[idx % TASK_COLORS.length]
+        };
+      }).filter(ds => ds.data.some(v => v > 0));
+
+      if (!datasets.length) {
+        datasets = [{ label: 'No Logged Tasks', data: Array(labels.length).fill(0), backgroundColor: '#cbd5e1' }];
+      }
+
+      if (taskBarChartInstance) taskBarChartInstance.destroy();
+      taskBarChartInstance = new Chart(document.getElementById('taskBarChart'), {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { stacked: true },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              title: { display: true, text: 'Hours' }
+            }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12 } },
+            title: { display: true, text: barTitle },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.dataset.label + ': ' + ctx.parsed.y + ' hrs (' + formatMinutesToHM(ctx.parsed.y * 60) + ')'
+              }
+            }
+          }
+        }
+      });
+
+      const pieItems = breakdownList.filter(b => b.spentMinutes > 0);
+      const pieLabels = pieItems.length ? pieItems.map(b => b.name) : ['No Data'];
+      const pieValues = pieItems.length ? pieItems.map(b => Number((b.spentMinutes / 60).toFixed(2))) : [0];
+      const pieColors = pieItems.length ? pieItems.map((_, i) => TASK_COLORS[i % TASK_COLORS.length]) : ['#cbd5e1'];
+
+      if (taskPieChartInstance) taskPieChartInstance.destroy();
+      taskPieChartInstance = new Chart(document.getElementById('taskPieChart'), {
+        type: 'pie',
+        data: {
+          labels: pieLabels,
+          datasets: [{
+            data: pieValues,
+            backgroundColor: pieColors
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12 } },
+            title: { display: true, text: 'Hours Distribution by Work' },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.label + ': ' + ctx.parsed + ' hrs (' + formatMinutesToHM(ctx.parsed * 60) + ')'
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =======================================================
+    // SSC & RAILWAY EXAM MARKS TRACKER & DEFAULT TARGET ANALYSIS
+    // =======================================================
+    async function loadExams() {
+      allExams = loadExamsFromMemory();
+      if (activeAppSection === 'exams') renderExamDashboard();
+
+      try {
+        const token = localStorage.getItem('ft_token');
+        const res = await apiCall({ action: 'getExams', token });
+        if (res.status === 'success' && Array.isArray(res.exams)) {
+          allExams = res.exams;
+          saveExamsToMemory();
+          if (activeAppSection === 'exams') renderExamDashboard();
+        }
+      } catch (ex) {}
+    }
+
+    function getExamPct(ex) {
+      const total = Number(ex.totalMarks) || 0;
+      const got = Number(ex.marksGot) || 0;
+      return total > 0 ? (got / total) * 100 : 0;
+    }
+
+    // Uses top Default Target Marks (Optional) first; falls back to any saved targetMarks on older entries
+    function getEffectiveTargetMarks(ex) {
+      const total = Number(ex.totalMarks) || 0;
+      const defaultTarget = Number(document.getElementById('examDefaultTarget').value) || 0;
+      if (defaultTarget > 0 && defaultTarget <= total) {
+        return defaultTarget;
+      }
+      const own = Number(ex.targetMarks) || 0;
+      if (own > 0 && own <= total) {
+        return own;
+      }
+      return 0;
+    }
+
+    function updateExamScorePreview() {
+      const preview = document.getElementById('examScorePreview');
+      const totalRaw = document.getElementById('examTotal').value;
+      const gotRaw = document.getElementById('examGot').value;
+
+      if (totalRaw === '' || gotRaw === '') {
+        preview.classList.add('hidden');
+        return;
+      }
+
+      const total = Number(totalRaw);
+      const got = Number(gotRaw);
+      const target = Number(document.getElementById('examDefaultTarget').value) || 0;
+      preview.classList.remove('hidden');
+
+      if (total <= 0 || isNaN(total) || isNaN(got)) {
+        preview.style.color = '#dc2626';
+        preview.textContent = 'Enter valid total marks and marks obtained.';
+        return;
+      }
+
+      if (got > total) {
+        preview.style.color = '#dc2626';
+        preview.textContent = 'Marks got (' + got + ') cannot exceed Total Marks (' + total + ').';
+        return;
+      }
+
+      const pct = ((got / total) * 100).toFixed(2);
+      let targetMsg = '';
+      if (target > 0 && target <= total) {
+        const diff = Number((target - got).toFixed(2));
+        if (diff > 0) {
+          targetMsg = ' | Need +' + formatNum(diff) + ' more marks for target ' + formatNum(target);
+          preview.style.color = '#2563eb';
+        } else {
+          targetMsg = ' | Target ' + formatNum(target) + ' Reached! (+' + formatNum(Math.abs(diff)) + ')';
+          preview.style.color = '#16a34a';
+        }
+      } else {
+        preview.style.color = Number(pct) >= 60 ? '#16a34a' : '#2563eb';
+      }
+
+      preview.textContent = 'Your Score: ' + formatNum(got) + ' / ' + formatNum(total) + ' (' + pct + '%)' + targetMsg;
+    }
+
+    document.getElementById('examForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('examStatus');
+      const token = localStorage.getItem('ft_token');
+
+      const date = document.getElementById('examDate').value;
+      const examType = document.getElementById('examType').value;
+      const testName = document.getElementById('examName').value.trim();
+      const totalMarks = Number(document.getElementById('examTotal').value);
+      const defaultTarget = Number(document.getElementById('examDefaultTarget').value) || 0;
+      const targetMarks = (defaultTarget > 0 && defaultTarget <= totalMarks) ? defaultTarget : 0;
+      const marksGot = Number(document.getElementById('examGot').value);
+      const notes = document.getElementById('examNotes').value.trim();
+
+      if (!date || !testName || isNaN(totalMarks) || totalMarks <= 0 || isNaN(marksGot)) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Please enter valid test details and marks.';
+        return;
+      }
+
+      if (marksGot > totalMarks) {
+        statusEl.style.color = '#dc2626';
+        statusEl.textContent = 'Marks got cannot be greater than Total Marks.';
+        return;
+      }
+
+      const examObj = {
+        id: editingExamId || generateExamId(),
+        date,
+        examType,
+        testName,
+        marksGot,
+        totalMarks,
+        targetMarks,
+        notes
+      };
+
+      const existingIdx = allExams.findIndex(x => String(x.id) === String(examObj.id));
+      if (existingIdx !== -1) {
+        allExams[existingIdx] = examObj;
+      } else {
+        allExams.push(examObj);
+      }
+
+      saveExamsToMemory();
+      document.getElementById('examRefDate').value = date;
+      cancelExamEdit();
+      document.getElementById('examDate').value = date;
+      renderExamDashboard();
+
+      statusEl.style.color = '#64748b';
+      statusEl.textContent = 'Saving marks to database in background...';
+
+      enqueueBackgroundSync(async () => {
+        try {
+          const res = await apiCall({ action: 'saveExam', token, ...examObj });
+          if (pendingSyncCount <= 1) {
+            statusEl.style.color = '#16a34a';
+            statusEl.textContent = res.status === 'success'
+              ? 'Marks saved to database!'
+              : 'Marks saved in browser memory!';
+          }
+        } catch (ex) {
+          if (pendingSyncCount <= 1) {
+            statusEl.style.color = '#16a34a';
+            statusEl.textContent = 'Marks saved in browser memory!';
+          }
+        }
+      });
+    });
+
+    function startExamEdit(id) {
+      const ex = allExams.find(x => String(x.id) === String(id));
+      if (!ex) return;
+
+      editingExamId = ex.id;
+      document.getElementById('examDate').value = ex.date;
+      document.getElementById('examType').value = ex.examType;
+      document.getElementById('examName').value = ex.testName;
+      document.getElementById('examTotal').value = ex.totalMarks;
+      document.getElementById('examGot').value = ex.marksGot;
+      document.getElementById('examNotes').value = ex.notes || '';
+
+      document.getElementById('examFormTitle').textContent = 'Edit Test Marks';
+      document.getElementById('examBtn').textContent = 'Update Test Marks';
+      document.getElementById('cancelExamEditBtn').classList.remove('hidden');
+      document.getElementById('examFormCard').classList.add('editing-card');
+      document.getElementById('examStatus').textContent = '';
+      updateExamScorePreview();
+
+      document.getElementById('examFormCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('examGot').focus();
+    }
+
+    function cancelExamEdit() {
+      editingExamId = null;
+      document.getElementById('examFormTitle').textContent = 'Enter Daily Test Marks';
+      document.getElementById('examBtn').textContent = 'Save Test Marks';
+      document.getElementById('cancelExamEditBtn').classList.add('hidden');
+      document.getElementById('examFormCard').classList.remove('editing-card');
+      document.getElementById('examDate').value = getTodayDateStr();
+      document.getElementById('examName').value = '';
+      document.getElementById('examTotal').value = '';
+      document.getElementById('examGot').value = '';
+      document.getElementById('examNotes').value = '';
+      document.getElementById('examScorePreview').classList.add('hidden');
+    }
+
+    function deleteExam(id) {
+      if (!confirm('Delete this exam mark record?')) return;
+      const idx = allExams.findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+
+      if (editingExamId && String(editingExamId) === String(id)) {
+        cancelExamEdit();
+      }
+
+      allExams.splice(idx, 1);
+      saveExamsToMemory();
+      renderExamDashboard();
+
+      const token = localStorage.getItem('ft_token');
+      const statusEl = document.getElementById('examStatus');
+      statusEl.style.color = '#64748b';
+      statusEl.textContent = 'Deleting record...';
+
+      enqueueBackgroundSync(async () => {
+        try {
+          await apiCall({ action: 'deleteExam', token, id });
+        } catch (ex) {}
+        if (pendingSyncCount <= 1) {
+          statusEl.style.color = '#16a34a';
+          statusEl.textContent = 'Exam record deleted.';
+        }
+      });
+    }
+
+    document.getElementById('examHistoryBody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-exam-action]');
+      if (!btn) return;
+      const action = btn.getAttribute('data-exam-action');
+      const id = btn.getAttribute('data-id');
+      if (action === 'edit') startExamEdit(id);
+      else if (action === 'delete') deleteExam(id);
+    });
+
+    function computeExamAvgStats(list) {
+      if (!list.length) {
+        return { count: 0, avgPct: 0, avgGot: 0, avgTotal: 0 };
+      }
+      let sumPct = 0, sumGot = 0, sumTotal = 0;
+      list.forEach(x => {
+        sumPct += getExamPct(x);
+        sumGot += Number(x.marksGot) || 0;
+        sumTotal += Number(x.totalMarks) || 0;
+      });
+      return {
+        count: list.length,
+        avgPct: sumPct / list.length,
+        avgGot: sumGot / list.length,
+        avgTotal: sumTotal / list.length
+      };
+    }
+
+    function renderExamDashboard() {
+      const filterType = document.getElementById('examFilterType').value;
+      const chartMode = document.getElementById('examChartMode').value;
+      const refDate = document.getElementById('examRefDate').value || getTodayDateStr();
+
+      const filtered = allExams
+        .filter(x => filterType === 'ALL' || x.examType === filterType)
+        .slice()
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+
+      const thisWeekDates = new Set(getWeekDatesMonToSun(refDate));
+      const prevWeekDates = new Set(getWeekDatesMonToSun(addDaysToDateStr(refDate, -7)));
+      const weekStats = computeExamAvgStats(filtered.filter(x => thisWeekDates.has(x.date)));
+      const prevWeekStats = computeExamAvgStats(filtered.filter(x => prevWeekDates.has(x.date)));
+
+      const refYM = refDate.slice(0, 7);
+      const refD = parseLocalDate(refDate);
+      const prevMonthD = new Date(refD.getFullYear(), refD.getMonth() - 1, 1);
+      const prevYM = prevMonthD.getFullYear() + '-' + String(prevMonthD.getMonth() + 1).padStart(2, '0');
+      const monthStats = computeExamAvgStats(filtered.filter(x => String(x.date || '').startsWith(refYM)));
+      const prevMonthStats = computeExamAvgStats(filtered.filter(x => String(x.date || '').startsWith(prevYM)));
+
+      const refYear = refDate.slice(0, 4);
+      const prevYear = String(Number(refYear) - 1);
+      const yearStats = computeExamAvgStats(filtered.filter(x => String(x.date || '').startsWith(refYear)));
+      const prevYearStats = computeExamAvgStats(filtered.filter(x => String(x.date || '').startsWith(prevYear)));
+
+      // Target Marks Gap Analysis
+      const targetCard = document.getElementById('examKpiTargetCard');
+      const targetVal = document.getElementById('examKpiTargetVal');
+      const targetSub = document.getElementById('examKpiTargetSub');
+      let targetBannerExtra = '';
+
+      const testsWithTarget = filtered
+        .map(x => ({ ex: x, target: getEffectiveTargetMarks(x) }))
+        .filter(item => item.target > 0);
+
+      if (testsWithTarget.length > 0) {
+        const latestItem = testsWithTarget[testsWithTarget.length - 1];
+        const latestGap = Number((latestItem.target - Number(latestItem.ex.marksGot)).toFixed(2));
+        const avgGap = testsWithTarget.reduce((s, item) => s + (item.target - Number(item.ex.marksGot)), 0) / testsWithTarget.length;
+        const reachedCount = testsWithTarget.filter(item => Number(item.ex.marksGot) >= item.target).length;
+
+        if (latestGap > 0) {
+          targetCard.className = 'kpi-card expense';
+          targetVal.className = 'kpi-value negative';
+          targetVal.textContent = 'Need +' + formatNum(latestGap);
+          targetBannerExtra = `<div style="margin-top:0.35rem;"><strong>Target Goal (${formatNum(latestItem.target)} / ${formatNum(latestItem.ex.totalMarks)}):</strong> You need <strong>+${formatNum(latestGap)} more marks</strong> from your latest score (${formatNum(latestItem.ex.marksGot)}) to reach your target. (Avg gap: ${avgGap > 0 ? '+' + formatNum(avgGap) + ' needed' : 'Ahead by ' + formatNum(Math.abs(avgGap))})</div>`;
+        } else {
+          targetCard.className = 'kpi-card income';
+          targetVal.className = 'kpi-value positive';
+          targetVal.textContent = 'Reached (+' + formatNum(Math.abs(latestGap)) + ')';
+          targetBannerExtra = `<div style="margin-top:0.35rem;"><strong class="positive">Target Achieved!</strong> Your latest score (${formatNum(latestItem.ex.marksGot)}) beat your target of ${formatNum(latestItem.target)} by +${formatNum(Math.abs(latestGap))} marks.</div>`;
+        }
+        targetSub.textContent = 'Target: ' + formatNum(latestItem.target) + ' • Met in ' + reachedCount + '/' + testsWithTarget.length + ' tests';
+      } else {
+        targetCard.className = 'kpi-card';
+        targetVal.className = 'kpi-value';
+        targetVal.textContent = '-';
+        targetSub.textContent = 'Set Default Target Marks above';
+      }
+
+      const statusCard = document.getElementById('examKpiStatusCard');
+      const statusVal = document.getElementById('examKpiStatus');
+      const statusSub = document.getElementById('examKpiStatusSub');
+      const bannerEl = document.getElementById('examImprovementBanner');
+
+      if (filtered.length >= 2) {
+        const latest = filtered[filtered.length - 1];
+        const prev = filtered[filtered.length - 2];
+        const latestPct = getExamPct(latest);
+        const prevPct = getExamPct(prev);
+        const diff = latestPct - prevPct;
+
+        if (diff > 0.05) {
+          statusCard.className = 'kpi-card income';
+          statusVal.className = 'kpi-value positive';
+          statusVal.textContent = 'Improved (+' + diff.toFixed(1) + '%)';
+          bannerEl.className = 'alert-box extra';
+          bannerEl.innerHTML = `<div class="alert-title positive">Marks Improved!</div>
+            <div>Latest test <strong>${escapeHtml(latest.testName)}</strong> (${formatNum(latest.marksGot)}/${formatNum(latest.totalMarks)} = <strong>${latestPct.toFixed(1)}%</strong>) improved by <strong>+${diff.toFixed(1)}%</strong> compared to previous test <strong>${escapeHtml(prev.testName)}</strong> (${formatNum(prev.marksGot)}/${formatNum(prev.totalMarks)} = ${prevPct.toFixed(1)}%).</div>
+            ${targetBannerExtra}`;
+        } else if (diff < -0.05) {
+          statusCard.className = 'kpi-card expense';
+          statusVal.className = 'kpi-value negative';
+          statusVal.textContent = 'Declined (' + diff.toFixed(1) + '%)';
+          bannerEl.className = 'alert-box pending';
+          bannerEl.innerHTML = `<div class="alert-title negative">Marks Decreased</div>
+            <div>Latest test <strong>${escapeHtml(latest.testName)}</strong> (${formatNum(latest.marksGot)}/${formatNum(latest.totalMarks)} = <strong>${latestPct.toFixed(1)}%</strong>) dropped by <strong>${diff.toFixed(1)}%</strong> compared to previous test <strong>${escapeHtml(prev.testName)}</strong> (${formatNum(prev.marksGot)}/${formatNum(prev.totalMarks)} = ${prevPct.toFixed(1)}%). Review your weak areas!</div>
+            ${targetBannerExtra}`;
+        } else {
+          statusCard.className = 'kpi-card savings';
+          statusVal.className = 'kpi-value';
+          statusVal.textContent = 'Steady (0.0%)';
+          bannerEl.className = 'alert-box info';
+          bannerEl.innerHTML = `<div class="alert-title">Steady Performance</div>
+            <div>Latest test <strong>${escapeHtml(latest.testName)}</strong> (${latestPct.toFixed(1)}%) matched your previous test (${prevPct.toFixed(1)}%).</div>
+            ${targetBannerExtra}`;
+        }
+        statusSub.textContent = 'Latest: ' + formatNum(latest.marksGot) + ' / ' + formatNum(latest.totalMarks) + ' (' + latestPct.toFixed(1) + '%)';
+      } else if (filtered.length === 1) {
+        const only = filtered[0];
+        const pct = getExamPct(only);
+        statusCard.className = 'kpi-card';
+        statusVal.className = 'kpi-value';
+        statusVal.textContent = pct.toFixed(1) + '%';
+        statusSub.textContent = 'Latest: ' + formatNum(only.marksGot) + ' / ' + formatNum(only.totalMarks) + ' (Add 1 more to compare)';
+        bannerEl.className = 'alert-box info';
+        bannerEl.innerHTML = `<div class="alert-title">Baseline Test Recorded</div>
+          <div>First test <strong>${escapeHtml(only.testName)}</strong> scored <strong>${formatNum(only.marksGot)} / ${formatNum(only.totalMarks)} (${pct.toFixed(1)}%)</strong>. Enter your next test to see if your marks improved.</div>
+          ${targetBannerExtra}`;
+      } else {
+        statusCard.className = 'kpi-card';
+        statusVal.className = 'kpi-value';
+        statusVal.textContent = '-';
+        statusSub.textContent = 'Add tests to check progress';
+        bannerEl.className = 'alert-box info';
+        bannerEl.innerHTML = `<div class="alert-title">SSC & Railway Marks Tracker Ready</div>
+          <div>Set your Default Target Marks above and enter your daily test Total Marks and Marks Got to track your gap to target along with Weekly, Monthly, and Yearly averages.</div>`;
+      }
+
+      function formatDeltaText(curr, prev, unitLabel) {
+        if (curr.count === 0) return '0 tests in this ' + unitLabel;
+        const marksPart = 'Avg ' + curr.avgGot.toFixed(1) + ' / ' + curr.avgTotal.toFixed(0) + ' (' + curr.count + ' tests)';
+        if (prev.count === 0) return marksPart;
+        const d = curr.avgPct - prev.avgPct;
+        const sign = d >= 0 ? '+' : '';
+        return marksPart + ' • ' + sign + d.toFixed(1) + '% vs prev ' + unitLabel;
+      }
+
+      document.getElementById('examKpiWeekly').textContent = weekStats.count ? weekStats.avgPct.toFixed(1) + '%' : '0%';
+      document.getElementById('examKpiWeeklySub').textContent = formatDeltaText(weekStats, prevWeekStats, 'week');
+
+      document.getElementById('examKpiMonthly').textContent = monthStats.count ? monthStats.avgPct.toFixed(1) + '%' : '0%';
+      document.getElementById('examKpiMonthlySub').textContent = formatDeltaText(monthStats, prevMonthStats, 'month');
+
+      document.getElementById('examKpiYearly').textContent = yearStats.count ? yearStats.avgPct.toFixed(1) + '%' : '0%';
+      document.getElementById('examKpiYearlySub').textContent = formatDeltaText(yearStats, prevYearStats, 'year');
+
+      const withProgress = filtered.map((x, idx) => {
+        const pct = getExamPct(x);
+        const prevPct = idx > 0 ? getExamPct(filtered[idx - 1]) : null;
+        const diff = prevPct !== null ? (pct - prevPct) : null;
+        const effTarget = getEffectiveTargetMarks(x);
+        return { ...x, pct, diff, effTarget };
+      });
+
+      const tbody = document.getElementById('examHistoryBody');
+      tbody.innerHTML = withProgress.slice().reverse().map(x => {
+        let progressHtml = '<span style="color:var(--muted);">Baseline</span>';
+        if (x.diff !== null) {
+          if (x.diff > 0.05) progressHtml = `<span class="positive" style="font-weight:700;">+${x.diff.toFixed(1)}% Improved</span>`;
+          else if (x.diff < -0.05) progressHtml = `<span class="negative" style="font-weight:700;">${x.diff.toFixed(1)}% Down</span>`;
+          else progressHtml = '<span style="color:var(--muted); font-weight:600;">0.0% Same</span>';
+        }
+
+        let targetHtml = '<span style="color:var(--muted);">-</span>';
+        if (x.effTarget > 0) {
+          const gap = Number((x.effTarget - Number(x.marksGot)).toFixed(2));
+          if (gap > 0) {
+            targetHtml = `<strong>${escapeHtml(formatNum(x.effTarget))}</strong> <span class="negative" style="font-weight:600;">(Need +${escapeHtml(formatNum(gap))})</span>`;
+          } else {
+            targetHtml = `<strong>${escapeHtml(formatNum(x.effTarget))}</strong> <span class="positive" style="font-weight:600;">(Reached +${escapeHtml(formatNum(Math.abs(gap)))})</span>`;
+          }
+        }
+
+        return `
+          <tr>
+            <td class="nowrap">${escapeHtml(x.date)}</td>
+            <td class="nowrap"><span class="badge badge-${escapeHtml(x.examType)}">${escapeHtml(x.examType)}</span></td>
+            <td style="font-weight:600;">${escapeHtml(x.testName)}</td>
+            <td class="nowrap"><strong>${escapeHtml(formatNum(x.marksGot))}</strong> / ${escapeHtml(formatNum(x.totalMarks))}</td>
+            <td class="nowrap">${targetHtml}</td>
+            <td class="nowrap" style="font-weight:700;">${x.pct.toFixed(1)}%</td>
+            <td class="nowrap">${progressHtml}</td>
+            <td>${escapeHtml(x.notes || '-')}</td>
+            <td class="nowrap">
+              <div class="action-btns">
+                <button type="button" class="btn-edit" data-exam-action="edit" data-id="${escapeHtml(x.id)}">Edit</button>
+                <button type="button" class="btn-del" data-exam-action="delete" data-id="${escapeHtml(x.id)}">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="9" style="text-align:center;">No exam marks entered yet</td></tr>';
+
+      renderExamCharts(filtered, chartMode, refDate, weekStats, monthStats, yearStats);
+    }
+
+    function renderExamCharts(filtered, chartMode, refDate, weekStats, monthStats, yearStats) {
+      let labels = [];
+      let dataValues = [];
+      let targetPctValues = [];
+      let chartTitle = '';
+      let chartType = 'line';
+      const refYear = refDate.slice(0, 4);
+
+      if (chartMode === 'daily') {
+        const recent = filtered.slice(-20);
+        labels = recent.map(x => x.date.slice(5) + ' ' + x.examType);
+        dataValues = recent.map(x => Number(getExamPct(x).toFixed(1)));
+        targetPctValues = recent.map(x => {
+          const t = getEffectiveTargetMarks(x);
+          const tot = Number(x.totalMarks) || 0;
+          return (t > 0 && tot > 0) ? Number(((t / tot) * 100).toFixed(1)) : null;
+        });
+        chartTitle = 'Daily Test Score % vs Target %';
+        chartType = 'line';
+      } else if (chartMode === 'weekly') {
+        chartType = 'bar';
+        chartTitle = 'Weekly Average % (Last 8 Weeks)';
+        for (let w = 7; w >= 0; w--) {
+          const wDates = getWeekDatesMonToSun(addDaysToDateStr(refDate, -w * 7));
+          const wSet = new Set(wDates);
+          const stats = computeExamAvgStats(filtered.filter(x => wSet.has(x.date)));
+          labels.push(wDates[0].slice(5));
+          dataValues.push(Number(stats.avgPct.toFixed(1)));
+        }
+      } else if (chartMode === 'monthly') {
+        chartType = 'bar';
+        chartTitle = 'Monthly Average % (' + refYear + ')';
+        labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        dataValues = labels.map((_, mIdx) => {
+          const ym = refYear + '-' + String(mIdx + 1).padStart(2, '0');
+          const stats = computeExamAvgStats(filtered.filter(x => String(x.date || '').startsWith(ym)));
+          return Number(stats.avgPct.toFixed(1));
+        });
+      } else {
+        chartType = 'bar';
+        chartTitle = 'Yearly Average % (All Years)';
+        const yrs = Array.from(new Set(filtered.map(x => String(x.date || '').slice(0, 4)).filter(Boolean))).sort();
+        labels = yrs.length ? yrs : [refYear];
+        dataValues = labels.map(y => {
+          const stats = computeExamAvgStats(filtered.filter(x => String(x.date || '').startsWith(y)));
+          return Number(stats.avgPct.toFixed(1));
+        });
+      }
+
+      const validTargets = filtered
+        .map(x => {
+          const t = getEffectiveTargetMarks(x);
+          const tot = Number(x.totalMarks) || 0;
+          return (t > 0 && tot > 0) ? (t / tot) * 100 : null;
+        })
+        .filter(v => v !== null);
+      const avgTargetPct = validTargets.length
+        ? Number((validTargets.reduce((a, b) => a + b, 0) / validTargets.length).toFixed(1))
+        : 0;
+
+      document.getElementById('examChartNote').textContent =
+        'Weekly: ' + weekStats.avgPct.toFixed(1) + '% | Monthly: ' + monthStats.avgPct.toFixed(1) + '% | Yearly: ' + yearStats.avgPct.toFixed(1) + '%' +
+        (avgTargetPct > 0 ? ' | Avg Target: ' + avgTargetPct.toFixed(1) + '%' : '');
+
+      const trendDatasets = [{
+        label: 'Score %',
+        data: dataValues.length ? dataValues : [0],
+        backgroundColor: chartType === 'line' ? 'rgba(37, 99, 235, 0.15)' : '#2563eb',
+        borderColor: '#2563eb',
+        borderWidth: 2,
+        fill: chartType === 'line',
+        tension: 0.25
+      }];
+
+      if (chartMode === 'daily' && targetPctValues.some(v => v !== null)) {
+        trendDatasets.push({
+          label: 'Target %',
+          data: targetPctValues,
+          borderColor: '#16a34a',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          fill: false,
+          spanGaps: true,
+          tension: 0
+        });
+      }
+
+      if (examTrendChartInstance) examTrendChartInstance.destroy();
+      examTrendChartInstance = new Chart(document.getElementById('examTrendChart'), {
+        type: chartType,
+        data: {
+          labels: labels.length ? labels : ['No Data'],
+          datasets: trendDatasets
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100, title: { display: true, text: 'Percentage (%)' } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12 } },
+            title: { display: true, text: chartTitle }
+          }
+        }
+      });
+
+      const avgLabels = avgTargetPct > 0
+        ? ['Weekly Avg', 'Monthly Avg', 'Yearly Avg', 'Target Avg']
+        : ['Weekly Avg', 'Monthly Avg', 'Yearly Avg'];
+      const avgData = avgTargetPct > 0
+        ? [Number(weekStats.avgPct.toFixed(1)), Number(monthStats.avgPct.toFixed(1)), Number(yearStats.avgPct.toFixed(1)), avgTargetPct]
+        : [Number(weekStats.avgPct.toFixed(1)), Number(monthStats.avgPct.toFixed(1)), Number(yearStats.avgPct.toFixed(1))];
+      const avgColors = avgTargetPct > 0
+        ? ['#0891b2', '#7c3aed', '#2563eb', '#16a34a']
+        : ['#0891b2', '#7c3aed', '#16a34a'];
+
+      if (examAvgChartInstance) examAvgChartInstance.destroy();
+      examAvgChartInstance = new Chart(document.getElementById('examAvgChart'), {
+        type: 'bar',
+        data: {
+          labels: avgLabels,
+          datasets: [{
+            label: 'Score (%)',
+            data: avgData,
+            backgroundColor: avgColors
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100, title: { display: true, text: 'Percentage (%)' } }
+          },
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 12 } },
+            title: { display: true, text: 'Averages vs Target' }
+          }
+        }
+      });
     }
 
     // =======================================================
@@ -1041,7 +3221,6 @@
       const txBtn = document.getElementById('txBtn');
       const profitPreview = document.getElementById('profitPreview');
 
-      // Toggle field visibility and required attributes safely
       catGroup.classList.toggle('hidden', isSell);
       catInput.required = !isSell;
 
@@ -1291,14 +3470,13 @@
       });
     }
 
-    // Unified Submit Handler (No Page Refresh - Instant UI + Background Database Save)
+    // Unified Finance Submit Handler
     document.getElementById('txForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const status = document.getElementById('txStatus');
       const token = localStorage.getItem('ft_token');
       const type = document.getElementById('txType').value;
 
-      // 1. BUY PRODUCT (SAVE TO MEMORY)
       if (type === 'BuyProduct') {
         const prodData = {
           date: document.getElementById('txDate').value,
@@ -1317,10 +3495,7 @@
         if (editingProductId) {
           const targetId = editingProductId;
           const idx = allProducts.findIndex(p => String(p.id) === String(targetId));
-          if (idx === -1) {
-            cancelEdit();
-            return;
-          }
+          if (idx === -1) { cancelEdit(); return; }
 
           const updatedProd = { id: targetId, ...prodData };
           allProducts[idx] = updatedProd;
@@ -1381,7 +3556,6 @@
         return;
       }
 
-      // 2. SELL PRODUCT (ADD PROFIT TO INCOME AUTOMATICALLY)
       if (type === 'SellProduct') {
         const prodId = document.getElementById('txSellProduct').value;
         const prodIdx = allProducts.findIndex(p => String(p.id) === String(prodId));
@@ -1430,6 +3604,7 @@
             notes: 'Sold ' + sellQty + 'x @ ' + formatINR(sellPrice) + ' (Buy ' + formatINR(soldBuyPrice) + ')' + (customer ? ' - ' + customer : '')
           };
           allTransactions.push(newTx);
+          document.getElementById('historyDateFilter').value = saleDate;
           populateYears();
           renderDashboard();
         }
@@ -1448,7 +3623,6 @@
               const txRes = await apiCall({ action: 'addTransaction', token, ...newTx });
               if (txRes.status !== 'success') {
                 allTransactions = allTransactions.filter(t => String(t.id) !== String(newTx.id));
-                // Restore product stock on transaction save failure
                 const existsIdx = allProducts.findIndex(p => String(p.id) === String(soldProdId));
                 if (existsIdx !== -1) allProducts[existsIdx] = previousProdCopy;
                 else allProducts.splice(prodIdx, 0, previousProdCopy);
@@ -1494,7 +3668,6 @@
         return;
       }
 
-      // 3. STANDARD INCOME / EXPENSE / INVESTMENT
       const entryData = {
         date: document.getElementById('txDate').value,
         type,
@@ -1512,15 +3685,13 @@
       if (editingId) {
         const targetId = editingId;
         const idx = allTransactions.findIndex(t => String(t.id) === String(targetId));
-        if (idx === -1) {
-          cancelEdit();
-          return;
-        }
+        if (idx === -1) { cancelEdit(); return; }
 
         const previousCopy = { ...allTransactions[idx] };
         const updatedItem = { id: targetId, ...entryData };
 
         allTransactions[idx] = updatedItem;
+        document.getElementById('historyDateFilter').value = entryData.date;
         cancelEdit();
         populateYears();
         renderDashboard();
@@ -1530,11 +3701,7 @@
 
         enqueueBackgroundSync(async () => {
           try {
-            const res = await apiCall({
-              action: 'updateTransaction',
-              token,
-              ...updatedItem
-            });
+            const res = await apiCall({ action: 'updateTransaction', token, ...updatedItem });
             if (res.status === 'success') {
               if (pendingSyncCount <= 1) {
                 status.style.color = '#16a34a';
@@ -1563,6 +3730,7 @@
         const newItem = { id: generateTxId(), ...entryData };
 
         allTransactions.push(newItem);
+        document.getElementById('historyDateFilter').value = entryData.date;
         populateYears();
         renderDashboard();
 
@@ -1575,11 +3743,7 @@
 
         enqueueBackgroundSync(async () => {
           try {
-            const res = await apiCall({
-              action: 'addTransaction',
-              token,
-              ...newItem
-            });
+            const res = await apiCall({ action: 'addTransaction', token, ...newItem });
             if (res.status === 'success') {
               if (pendingSyncCount <= 1) {
                 status.style.color = '#16a34a';
@@ -1688,7 +3852,6 @@
       });
     }
 
-    // Event delegation for Edit and Delete buttons in Transaction History table
     document.getElementById('txTableBody').addEventListener('click', (e) => {
       const btn = e.target.closest('button[data-action]');
       if (!btn) return;
@@ -1710,6 +3873,28 @@
       const prev = yearSelect.value;
       yearSelect.innerHTML = sorted.map(y => `<option value="${y}">${y}</option>`).join('');
       yearSelect.value = sorted.includes(prev) ? prev : currentYear;
+    }
+
+    function renderTransactionHistory() {
+      const selectedDate = document.getElementById('historyDateFilter').value || getTodayDateStr();
+      const dateTransactions = allTransactions.filter(t => String(t.date || '') === selectedDate);
+
+      const tbody = document.getElementById('txTableBody');
+      tbody.innerHTML = dateTransactions.slice().reverse().map(t => `
+        <tr>
+          <td class="nowrap">${escapeHtml(t.date)}</td>
+          <td class="nowrap"><span class="badge badge-${escapeHtml(t.type)}">${escapeHtml(t.type)}</span></td>
+          <td>${escapeHtml(t.category)}</td>
+          <td class="nowrap">${formatINR(t.amount)}</td>
+          <td>${escapeHtml(t.notes || '-')}</td>
+          <td class="nowrap">
+            <div class="action-btns">
+              <button type="button" class="btn-edit" data-action="edit" data-id="${escapeHtml(t.id)}">Edit</button>
+              <button type="button" class="btn-del" data-action="delete" data-id="${escapeHtml(t.id)}">Delete</button>
+            </div>
+          </td>
+        </tr>
+      `).join('') || `<tr><td colspan="6" style="text-align:center;">No transactions found for ${escapeHtml(selectedDate)}</td></tr>`;
     }
 
     function renderDashboard() {
@@ -1748,23 +3933,7 @@
 
       document.getElementById('pieNote').classList.toggle('hidden', savings >= 0);
 
-      const tbody = document.getElementById('txTableBody');
-      tbody.innerHTML = filtered.slice().reverse().map(t => `
-        <tr>
-          <td class="nowrap">${escapeHtml(t.date)}</td>
-          <td class="nowrap"><span class="badge badge-${escapeHtml(t.type)}">${escapeHtml(t.type)}</span></td>
-          <td>${escapeHtml(t.category)}</td>
-          <td class="nowrap">${formatINR(t.amount)}</td>
-          <td>${escapeHtml(t.notes || '-')}</td>
-          <td class="nowrap">
-            <div class="action-btns">
-              <button type="button" class="btn-edit" data-action="edit" data-id="${escapeHtml(t.id)}">Edit</button>
-              <button type="button" class="btn-del" data-action="delete" data-id="${escapeHtml(t.id)}">Delete</button>
-            </div>
-          </td>
-        </tr>
-      `).join('') || '<tr><td colspan="6" style="text-align:center;">No transactions found</td></tr>';
-
+      renderTransactionHistory();
       renderCharts(mode, year, income, expense, invest, savings);
     }
 
@@ -1852,38 +4021,6 @@
           }
         }
       });
-    }
-
-    function csvCell(value) {
-      const s = String(value == null ? '' : value).replace(/"/g, '""');
-      return `"${s}"`;
-    }
-
-    function downloadCSV() {
-      if (!allTransactions.length) {
-        alert('No transactions to download yet.');
-        return;
-      }
-      const headers = ['ID', 'Date', 'Type', 'Category', 'Amount', 'Notes'];
-      const rows = allTransactions.map(t => [
-        csvCell(t.id),
-        csvCell(t.date),
-        csvCell(t.type),
-        csvCell(t.category),
-        Number(t.amount) || 0,
-        csvCell(t.notes || '')
-      ].join(','));
-
-      const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
-      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'finance_tracker_export.csv';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
     }
   </script>
 </body>
